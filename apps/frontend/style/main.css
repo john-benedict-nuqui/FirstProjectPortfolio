@@ -1,0 +1,17 @@
+body {
+  height: auto;
+  width: auto;
+  margin: 0;
+  
+  font-family: lora;
+  font-size: 18px;
+  color: #012622;
+
+  cursor: default;
+}
+
+p {
+  font-family: Oswald;
+  font-size: 15px;
+  margin: 0;
+}

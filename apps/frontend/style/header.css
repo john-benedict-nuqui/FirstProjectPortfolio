@@ -1,0 +1,88 @@
+header {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+}
+
+.name_about_div {
+  height: 100px;
+  background-color: #f0f8ff;;
+
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+  
+}
+
+.name {
+  margin-left: 90px;
+  font-family: "Ubuntu", serif;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.about_contact {
+  margin-right: 90px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  
+}
+
+.about_button {
+  font-family: "Ubuntu", serif;
+  font-size: 15px;
+
+  background-color: #f0f8ff;
+  border: none;
+
+  height: 40px;
+  width: 110px;
+  padding: 10px;
+  margin-right: 50px;
+
+  border: none;
+  border-radius: 20px;
+
+  transition: background-color, color 0.15s;
+}
+
+.about_button:hover {
+  background-color: #e7e7e7c0;
+  color: #027373;
+
+  cursor: pointer;
+}
+
+
+.contact_button {
+  font-family: ubuntu;
+  font-size: 15px;
+  
+  height: 40px;
+  width: 110px;
+  padding: 10px;
+
+  color: #f0f8ff;
+  background-color: #027373;
+  border: none;
+  border-radius: 20px;
+  
+  transition: background-color 0.15s;
+}
+
+.contact_button:hover {
+  background-color: #008080ef;
+
+  cursor: pointer;
+
+}
+
+
+
+
+
