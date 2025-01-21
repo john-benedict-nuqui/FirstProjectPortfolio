@@ -1,0 +1,40 @@
+.s3 {
+  position: relative;
+}
+
+.section3 {
+  height: 1100px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+}
+
+.title_sec3{
+  font-family: "PT Serif", serif;
+  font-weight: 700;
+  font-size: 40px;
+
+  position: absolute;
+  top: 80px;
+  display: flex;
+  align-content: center;
+  justify-content: center;
+
+  width: 110px;
+}
+
+.grid_s3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  row-gap: 50px;
+  column-gap: 80px;
+
+  margin-top: 90px;
+}
+
+.img_s3 {
+  width: 200px;
+  border-radius: 20px;
+}

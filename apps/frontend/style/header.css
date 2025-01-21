@@ -3,19 +3,21 @@ header {
   left: 0;
   top: 0;
   right: 0;
+
+  z-index: 10;
 }
 
 .name_about_div {
   height: 100px;
   background-color: #f0f8ff;;
-
+  font-stretch: no;
 
   display: flex;
   align-items: center;
   justify-content: space-between;
 
   box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
-  
+  white-space: nowrap;
 }
 
 .name {
