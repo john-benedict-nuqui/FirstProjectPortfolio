@@ -8,10 +8,27 @@ body {
   color: #012622;
 
   cursor: default;
+  overflow-x: hidden;
 }
 
 p {
   font-family: Oswald;
   font-size: 15px;
   margin: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 100px;
+}
+
+img,
+video {
+  max-width: 100%;
+}
+
+@media (max-width: 768px) {
+  html {
+    scroll-padding-top: 72px;
+  }
 }

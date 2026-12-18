@@ -30,6 +30,7 @@
   
 }
 
+
 .img1 {
   width: 250px;
   border-radius: 20px;
@@ -92,4 +93,102 @@
   color: #027373;
 
   cursor: pointer;
+}
+
+.navigator_div a {
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (max-width: 1024px) {
+  .front_info_div {
+    height: 820px;
+  }
+
+  .navigator_div {
+    margin-top: 120px;
+  }
+
+  .journey,
+  .portfolio,
+  .projects {
+    margin-right: 30px;
+    margin-left: 30px;
+  }
+}
+
+@media (max-width: 768px) {
+  .s1 {
+    padding-top: 72px;
+  }
+
+  .front_info_div {
+    height: auto;
+    min-height: calc(100svh - 72px);
+    box-sizing: border-box;
+    padding: 56px 20px 40px;
+  }
+
+  .context_picture_div {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .context {
+    margin: 0 0 28px;
+  }
+
+  .upper {
+    font-size: 16px;
+  }
+
+  .middle {
+    font-size: clamp(44px, 14vw, 60px);
+  }
+
+  .lower {
+    font-size: clamp(14px, 4vw, 18px);
+  }
+
+  .lower span {
+    text-align: center !important;
+  }
+
+  .picture {
+    order: -1;
+  }
+
+  .img1 {
+    width: clamp(180px, 48vw, 250px);
+    margin: 0 0 28px;
+  }
+
+  .navigator_div {
+    width: 100%;
+    max-width: 390px;
+    margin-top: 48px;
+  }
+
+  .journey,
+  .portfolio,
+  .projects {
+    margin: 0 8px;
+  }
+}
+
+@media (max-width: 430px) {
+  .front_info_div {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .navigator_div {
+    justify-content: space-around;
+  }
+
+  .journey,
+  .portfolio,
+  .projects {
+    font-size: 14px;
+  }
 }
