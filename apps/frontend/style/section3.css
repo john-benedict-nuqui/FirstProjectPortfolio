@@ -11,6 +11,10 @@
 
 }
 
+#journey .category_title {
+  text-align: center;
+}
+
 .title_sec3{
   font-family: "PT Serif", serif;
   font-weight: 700;
@@ -34,9 +38,25 @@
   margin-top: 90px;
 }
 
+#journey .grid_s3 {
+  row-gap: 10px;
+}
+
+#journey .journey_category {
+  padding-bottom: 10px;
+}
+
 .img_s3 {
+  display: block;
   width: 200px;
   border-radius: 20px;
+  margin: 0 auto 20px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+#journey .img_s3:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 3px 20px #027373;
 }
 
 @media (max-width: 1024px) {
