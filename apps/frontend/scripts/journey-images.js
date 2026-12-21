@@ -22,19 +22,40 @@ document.querySelectorAll("#journey .img_div").forEach((wrapper) => {
   wrapper.append(expandButton);
 
   let hoverTimeout;
-  wrapper.addEventListener("pointerenter", (event) => {
-    if (event.pointerType === "touch") {
-      return;
-    }
-
+  let touchRevealed = false;
+  const scheduleReveal = (pointerType) => {
+    window.clearTimeout(hoverTimeout);
+    touchRevealed = false;
     hoverTimeout = window.setTimeout(() => {
       wrapper.classList.add("show-expand");
+      touchRevealed = pointerType === "touch";
     }, 2000);
+  };
+
+  wrapper.addEventListener("pointerenter", (event) => {
+    scheduleReveal(event.pointerType);
   });
 
   wrapper.addEventListener("pointerleave", () => {
     window.clearTimeout(hoverTimeout);
-    wrapper.classList.remove("show-expand");
+    if (!touchRevealed) {
+      wrapper.classList.remove("show-expand");
+    }
+  });
+
+  wrapper.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "touch") {
+      scheduleReveal("touch");
+    }
+  });
+
+  wrapper.addEventListener("pointerup", (event) => {
+    if (event.pointerType === "touch") {
+      window.clearTimeout(hoverTimeout);
+      if (!touchRevealed) {
+        wrapper.classList.remove("show-expand");
+      }
+    }
   });
 
   wrapper.addEventListener("focusin", () => {
@@ -48,6 +69,9 @@ document.querySelectorAll("#journey .img_div").forEach((wrapper) => {
   });
 
   expandButton.addEventListener("click", async () => {
+    window.clearTimeout(hoverTimeout);
+    touchRevealed = false;
+
     if (typeof image.requestFullscreen !== "function") {
       console.error("Fullscreen is not supported in this browser.");
       return;

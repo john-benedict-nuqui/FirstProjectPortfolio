@@ -63,7 +63,7 @@
   position: relative;
 }
 
-.img-expand-button {
+#journey .img-expand-button {
   position: absolute;
   top: calc(50% - 10px);
   left: 50%;
@@ -72,10 +72,12 @@
   height: 48px;
   place-items: center;
   padding: 0;
+  margin: 0;
   color: #fff;
   background: rgba(0, 0, 0, 0.65);
   border: 1px solid rgba(255, 255, 255, 0.8);
   border-radius: 50%;
+  appearance: none;
   opacity: 0;
   pointer-events: none;
   transform: translate(-50%, -50%);
@@ -84,7 +86,7 @@
   z-index: 1;
 }
 
-.img-expand-button svg {
+#journey .img-expand-button svg {
   width: 24px;
   height: 24px;
 }
@@ -95,7 +97,7 @@
   pointer-events: auto;
 }
 
-.img-expand-button:focus-visible {
+#journey .img-expand-button:focus-visible {
   outline: 3px solid #027373;
   outline-offset: 3px;
 }
@@ -107,13 +109,6 @@
   object-fit: contain;
   border-radius: 0;
   background: #000;
-}
-
-@media (hover: none) {
-  #journey .img-expand-button {
-    opacity: 1;
-    pointer-events: auto;
-  }
 }
 
 @media (max-width: 1024px) {
