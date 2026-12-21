@@ -1,14 +1,4 @@
 let fullscreenHistoryEntry = false;
-const fullscreenPointers = new Map();
-let pinchStartDistance = 0;
-let pinchStartScale = 1;
-
-const getFullscreenImage = () => {
-  const image = document.fullscreenElement;
-  return image instanceof HTMLImageElement && image.matches("#journey .img_s3")
-    ? image
-    : null;
-};
 
 const getFullscreenScale = (image) =>
   Number(image.dataset.fullscreenScale || 1);
@@ -18,78 +8,6 @@ const setFullscreenScale = (image, scale) => {
   image.dataset.fullscreenScale = String(boundedScale);
   image.style.setProperty("--fullscreen-scale", String(boundedScale));
 };
-
-const pointerDistance = (first, second) =>
-  Math.hypot(first.x - second.x, first.y - second.y);
-
-document.addEventListener(
-  "wheel",
-  (event) => {
-    const image = getFullscreenImage();
-    if (!image) {
-      return;
-    }
-
-    event.preventDefault();
-    setFullscreenScale(
-      image,
-      getFullscreenScale(image) * Math.exp(-event.deltaY * 0.001)
-    );
-  },
-  { passive: false }
-);
-
-document.addEventListener("pointerdown", (event) => {
-  const image = getFullscreenImage();
-  if (event.target !== image) {
-    return;
-  }
-
-  fullscreenPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-  image.setPointerCapture(event.pointerId);
-
-  if (fullscreenPointers.size === 2) {
-    const [first, second] = [...fullscreenPointers.values()];
-    pinchStartDistance = pointerDistance(first, second);
-    pinchStartScale = getFullscreenScale(image);
-  }
-});
-
-document.addEventListener("pointermove", (event) => {
-  if (!fullscreenPointers.has(event.pointerId)) {
-    return;
-  }
-
-  fullscreenPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-  const image = getFullscreenImage();
-  if (!image || fullscreenPointers.size !== 2 || pinchStartDistance === 0) {
-    return;
-  }
-
-  event.preventDefault();
-  const [first, second] = [...fullscreenPointers.values()];
-  setFullscreenScale(
-    image,
-    pinchStartScale * (pointerDistance(first, second) / pinchStartDistance)
-  );
-});
-
-const releaseFullscreenPointer = (event) => {
-  fullscreenPointers.delete(event.pointerId);
-  if (fullscreenPointers.size < 2) {
-    pinchStartDistance = 0;
-  }
-};
-
-document.addEventListener("pointerup", releaseFullscreenPointer);
-document.addEventListener("pointercancel", releaseFullscreenPointer);
-
-document.addEventListener("dblclick", (event) => {
-  const image = getFullscreenImage();
-  if (image && event.target === image) {
-    setFullscreenScale(image, 1);
-  }
-});
 
 document.addEventListener("fullscreenchange", () => {
   if (document.fullscreenElement || !fullscreenHistoryEntry) {
@@ -123,9 +41,6 @@ document.addEventListener("fullscreenchange", () => {
     return;
   }
 
-  fullscreenPointers.clear();
-  pinchStartDistance = 0;
-
   imageWrappers.forEach((wrapper) => {
     wrapper.classList.remove("show-expand");
     wrapper.classList.remove("touch-active");
@@ -147,6 +62,77 @@ imageWrappers.forEach((wrapper) => {
   if (!(image instanceof HTMLImageElement)) {
     return;
   }
+
+  image.addEventListener(
+    "wheel",
+    (event) => {
+      if (document.fullscreenElement !== wrapper) {
+        return;
+      }
+
+      event.preventDefault();
+      setFullscreenScale(
+        image,
+        getFullscreenScale(image) * Math.exp(-event.deltaY * 0.002)
+      );
+    },
+    { passive: false }
+  );
+
+  let pinchStartDistance = 0;
+  let pinchStartScale = 1;
+  const getTouchDistance = (touches) =>
+    Math.hypot(
+      touches[0].clientX - touches[1].clientX,
+      touches[0].clientY - touches[1].clientY
+    );
+
+  image.addEventListener(
+    "touchstart",
+    (event) => {
+      if (document.fullscreenElement !== wrapper || event.touches.length !== 2) {
+        return;
+      }
+
+      pinchStartDistance = getTouchDistance(event.touches);
+      pinchStartScale = getFullscreenScale(image);
+    },
+    { passive: true }
+  );
+
+  image.addEventListener(
+    "touchmove",
+    (event) => {
+      if (
+        document.fullscreenElement !== wrapper ||
+        event.touches.length !== 2 ||
+        pinchStartDistance === 0
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      setFullscreenScale(
+        image,
+        pinchStartScale * (getTouchDistance(event.touches) / pinchStartDistance)
+      );
+    },
+    { passive: false }
+  );
+
+  const resetPinch = (event) => {
+    if (event.touches.length < 2) {
+      pinchStartDistance = 0;
+    }
+  };
+  image.addEventListener("touchend", resetPinch);
+  image.addEventListener("touchcancel", resetPinch);
+
+  image.addEventListener("dblclick", () => {
+    if (document.fullscreenElement === wrapper) {
+      setFullscreenScale(image, 1);
+    }
+  });
 
   const expandButton = document.createElement("button");
   expandButton.type = "button";
@@ -227,14 +213,14 @@ imageWrappers.forEach((wrapper) => {
     touchRevealPending = false;
     wrapper.classList.remove("touch-active");
 
-    if (typeof image.requestFullscreen !== "function") {
+    if (typeof wrapper.requestFullscreen !== "function") {
       console.error("Fullscreen is not supported in this browser.");
       return;
     }
 
     try {
-      await image.requestFullscreen();
-      if (document.fullscreenElement === image) {
+      await wrapper.requestFullscreen();
+      if (document.fullscreenElement === wrapper) {
         window.history.pushState({ journeyImageFullscreen: true }, "");
         fullscreenHistoryEntry = true;
       }
