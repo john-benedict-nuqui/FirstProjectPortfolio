@@ -61,6 +61,11 @@
   }
 }
 
+#journey .img_div.touch-active .img_s3 {
+  transform: translateY(-6px);
+  box-shadow: 0 3px 20px #027373;
+}
+
 #journey .img_div {
   position: relative;
 }
@@ -108,9 +113,13 @@
   width: 100vw;
   height: 100vh;
   margin: 0;
+  transform: scale(var(--fullscreen-scale, 1));
+  transform-origin: center;
   object-fit: contain;
   border-radius: 0;
+  box-shadow: none;
   background: #000;
+  touch-action: none;
 }
 
 @media (max-width: 1024px) {

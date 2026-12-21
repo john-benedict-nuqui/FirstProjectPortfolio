@@ -1,4 +1,95 @@
 let fullscreenHistoryEntry = false;
+const fullscreenPointers = new Map();
+let pinchStartDistance = 0;
+let pinchStartScale = 1;
+
+const getFullscreenImage = () => {
+  const image = document.fullscreenElement;
+  return image instanceof HTMLImageElement && image.matches("#journey .img_s3")
+    ? image
+    : null;
+};
+
+const getFullscreenScale = (image) =>
+  Number(image.dataset.fullscreenScale || 1);
+
+const setFullscreenScale = (image, scale) => {
+  const boundedScale = Math.min(5, Math.max(1, scale));
+  image.dataset.fullscreenScale = String(boundedScale);
+  image.style.setProperty("--fullscreen-scale", String(boundedScale));
+};
+
+const pointerDistance = (first, second) =>
+  Math.hypot(first.x - second.x, first.y - second.y);
+
+document.addEventListener(
+  "wheel",
+  (event) => {
+    const image = getFullscreenImage();
+    if (!image) {
+      return;
+    }
+
+    event.preventDefault();
+    setFullscreenScale(
+      image,
+      getFullscreenScale(image) * Math.exp(-event.deltaY * 0.001)
+    );
+  },
+  { passive: false }
+);
+
+document.addEventListener("pointerdown", (event) => {
+  const image = getFullscreenImage();
+  if (event.target !== image) {
+    return;
+  }
+
+  fullscreenPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  image.setPointerCapture(event.pointerId);
+
+  if (fullscreenPointers.size === 2) {
+    const [first, second] = [...fullscreenPointers.values()];
+    pinchStartDistance = pointerDistance(first, second);
+    pinchStartScale = getFullscreenScale(image);
+  }
+});
+
+document.addEventListener("pointermove", (event) => {
+  if (!fullscreenPointers.has(event.pointerId)) {
+    return;
+  }
+
+  fullscreenPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  const image = getFullscreenImage();
+  if (!image || fullscreenPointers.size !== 2 || pinchStartDistance === 0) {
+    return;
+  }
+
+  event.preventDefault();
+  const [first, second] = [...fullscreenPointers.values()];
+  setFullscreenScale(
+    image,
+    pinchStartScale * (pointerDistance(first, second) / pinchStartDistance)
+  );
+});
+
+const releaseFullscreenPointer = (event) => {
+  fullscreenPointers.delete(event.pointerId);
+  if (fullscreenPointers.size < 2) {
+    pinchStartDistance = 0;
+  }
+};
+
+document.addEventListener("pointerup", releaseFullscreenPointer);
+document.addEventListener("pointercancel", releaseFullscreenPointer);
+
+document.addEventListener("dblclick", (event) => {
+  const image = getFullscreenImage();
+  if (image && event.target === image) {
+    setFullscreenScale(image, 1);
+  }
+});
 
 document.addEventListener("fullscreenchange", () => {
   if (document.fullscreenElement || !fullscreenHistoryEntry) {
@@ -32,8 +123,18 @@ document.addEventListener("fullscreenchange", () => {
     return;
   }
 
+  fullscreenPointers.clear();
+  pinchStartDistance = 0;
+
   imageWrappers.forEach((wrapper) => {
     wrapper.classList.remove("show-expand");
+    wrapper.classList.remove("touch-active");
+    const image = wrapper.querySelector(".img_s3");
+    if (image instanceof HTMLImageElement) {
+      image.style.removeProperty("--fullscreen-scale");
+      delete image.dataset.fullscreenScale;
+    }
+
     const activeElement = document.activeElement;
     if (activeElement instanceof HTMLElement && wrapper.contains(activeElement)) {
       activeElement.blur();
@@ -75,7 +176,7 @@ imageWrappers.forEach((wrapper) => {
       wrapper.classList.add("show-expand");
       touchRevealed = pointerType === "touch";
       touchRevealPending = false;
-    }, 2000);
+    }, 1000);
   };
 
   dismissTouchReveal.set(wrapper, () => {
@@ -83,10 +184,12 @@ imageWrappers.forEach((wrapper) => {
     touchRevealed = false;
     touchRevealPending = false;
     wrapper.classList.remove("show-expand");
+    wrapper.classList.remove("touch-active");
   });
 
   image.addEventListener("click", () => {
     if (window.matchMedia("(hover: none)").matches) {
+      wrapper.classList.add("touch-active");
       scheduleReveal("touch");
     }
   });
@@ -122,6 +225,7 @@ imageWrappers.forEach((wrapper) => {
     window.clearTimeout(hoverTimeout);
     touchRevealed = false;
     touchRevealPending = false;
+    wrapper.classList.remove("touch-active");
 
     if (typeof image.requestFullscreen !== "function") {
       console.error("Fullscreen is not supported in this browser.");
