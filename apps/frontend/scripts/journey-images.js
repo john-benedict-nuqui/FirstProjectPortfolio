@@ -1,3 +1,29 @@
+let fullscreenHistoryEntry = false;
+
+document.addEventListener("fullscreenchange", () => {
+  if (document.fullscreenElement || !fullscreenHistoryEntry) {
+    return;
+  }
+
+  fullscreenHistoryEntry = false;
+  if (window.history.state?.journeyImageFullscreen) {
+    window.history.back();
+  }
+});
+
+window.addEventListener("popstate", () => {
+  if (!fullscreenHistoryEntry) {
+    return;
+  }
+
+  fullscreenHistoryEntry = false;
+  if (document.fullscreenElement && typeof document.exitFullscreen === "function") {
+    document.exitFullscreen().catch((error) => {
+      console.error("Could not exit fullscreen.", error);
+    });
+  }
+});
+
 document.querySelectorAll("#journey .img_div").forEach((wrapper) => {
   const image = wrapper.querySelector(".img_s3");
   if (!(image instanceof HTMLImageElement)) {
@@ -31,6 +57,16 @@ document.querySelectorAll("#journey .img_div").forEach((wrapper) => {
       touchRevealed = pointerType === "touch";
     }, 2000);
   };
+
+  image.addEventListener("click", () => {
+    if (!window.matchMedia("(hover: none)").matches) {
+      return;
+    }
+
+    window.clearTimeout(hoverTimeout);
+    wrapper.classList.add("show-expand");
+    touchRevealed = true;
+  });
 
   wrapper.addEventListener("pointerenter", (event) => {
     scheduleReveal(event.pointerType);
@@ -79,6 +115,10 @@ document.querySelectorAll("#journey .img_div").forEach((wrapper) => {
 
     try {
       await image.requestFullscreen();
+      if (document.fullscreenElement === image) {
+        window.history.pushState({ journeyImageFullscreen: true }, "");
+        fullscreenHistoryEntry = true;
+      }
     } catch (error) {
       console.error("Could not display the Journey image in fullscreen.", error);
     }
