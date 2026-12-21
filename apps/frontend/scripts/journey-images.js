@@ -49,48 +49,38 @@ document.querySelectorAll("#journey .img_div").forEach((wrapper) => {
 
   let hoverTimeout;
   let touchRevealed = false;
+  let touchRevealPending = false;
   const scheduleReveal = (pointerType) => {
     window.clearTimeout(hoverTimeout);
     touchRevealed = false;
+    touchRevealPending = pointerType === "touch";
     hoverTimeout = window.setTimeout(() => {
       wrapper.classList.add("show-expand");
       touchRevealed = pointerType === "touch";
+      touchRevealPending = false;
     }, 2000);
   };
 
   image.addEventListener("click", () => {
-    if (!window.matchMedia("(hover: none)").matches) {
-      return;
-    }
-
-    window.clearTimeout(hoverTimeout);
-    wrapper.classList.add("show-expand");
-    touchRevealed = true;
-  });
-
-  wrapper.addEventListener("pointerenter", (event) => {
-    scheduleReveal(event.pointerType);
-  });
-
-  wrapper.addEventListener("pointerleave", () => {
-    window.clearTimeout(hoverTimeout);
-    if (!touchRevealed) {
-      wrapper.classList.remove("show-expand");
-    }
-  });
-
-  wrapper.addEventListener("pointerdown", (event) => {
-    if (event.pointerType === "touch") {
+    if (window.matchMedia("(hover: none)").matches) {
       scheduleReveal("touch");
     }
   });
 
-  wrapper.addEventListener("pointerup", (event) => {
-    if (event.pointerType === "touch") {
-      window.clearTimeout(hoverTimeout);
-      if (!touchRevealed) {
-        wrapper.classList.remove("show-expand");
-      }
+  wrapper.addEventListener("pointerenter", (event) => {
+    if (event.pointerType !== "touch") {
+      scheduleReveal(event.pointerType);
+    }
+  });
+
+  wrapper.addEventListener("pointerleave", () => {
+    if (touchRevealPending) {
+      return;
+    }
+
+    window.clearTimeout(hoverTimeout);
+    if (!touchRevealed) {
+      wrapper.classList.remove("show-expand");
     }
   });
 
@@ -107,6 +97,7 @@ document.querySelectorAll("#journey .img_div").forEach((wrapper) => {
   expandButton.addEventListener("click", async () => {
     window.clearTimeout(hoverTimeout);
     touchRevealed = false;
+    touchRevealPending = false;
 
     if (typeof image.requestFullscreen !== "function") {
       console.error("Fullscreen is not supported in this browser.");
