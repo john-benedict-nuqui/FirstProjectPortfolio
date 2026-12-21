@@ -24,7 +24,24 @@ window.addEventListener("popstate", () => {
   }
 });
 
-document.querySelectorAll("#journey .img_div").forEach((wrapper) => {
+const imageWrappers = document.querySelectorAll("#journey .img_div");
+const dismissTouchReveal = new WeakMap();
+
+document.addEventListener("fullscreenchange", () => {
+  if (document.fullscreenElement) {
+    return;
+  }
+
+  imageWrappers.forEach((wrapper) => {
+    wrapper.classList.remove("show-expand");
+    const activeElement = document.activeElement;
+    if (activeElement instanceof HTMLElement && wrapper.contains(activeElement)) {
+      activeElement.blur();
+    }
+  });
+});
+
+imageWrappers.forEach((wrapper) => {
   const image = wrapper.querySelector(".img_s3");
   if (!(image instanceof HTMLImageElement)) {
     return;
@@ -60,6 +77,13 @@ document.querySelectorAll("#journey .img_div").forEach((wrapper) => {
       touchRevealPending = false;
     }, 2000);
   };
+
+  dismissTouchReveal.set(wrapper, () => {
+    window.clearTimeout(hoverTimeout);
+    touchRevealed = false;
+    touchRevealPending = false;
+    wrapper.classList.remove("show-expand");
+  });
 
   image.addEventListener("click", () => {
     if (window.matchMedia("(hover: none)").matches) {
@@ -113,5 +137,19 @@ document.querySelectorAll("#journey .img_div").forEach((wrapper) => {
     } catch (error) {
       console.error("Could not display the Journey image in fullscreen.", error);
     }
+  });
+});
+
+document.addEventListener("pointerdown", (event) => {
+  if (event.pointerType !== "touch") {
+    return;
+  }
+
+  imageWrappers.forEach((wrapper) => {
+    if (event.target instanceof Node && wrapper.contains(event.target)) {
+      return;
+    }
+
+    dismissTouchReveal.get(wrapper)?.();
   });
 });

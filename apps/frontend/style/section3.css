@@ -54,9 +54,11 @@
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-#journey .img_s3:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 3px 20px #027373;
+@media (hover: hover) {
+  #journey .img_s3:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 3px 20px #027373;
+  }
 }
 
 #journey .img_div {
