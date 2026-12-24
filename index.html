@@ -35,7 +35,14 @@
           <div class="context">
             <div class="upper">Hi! There</div>
 
-            <div class="middle">It's <span class="ben">Ben</span></div>
+            <div class="middle">
+              <span class="typing-accessible">It's Ben</span>
+              <span class="typing-line" aria-hidden="true">
+                <span class="typing-plain">It's </span>
+                <span class="ben">Ben</span>
+                <span class="typing-cursor"></span>
+              </span>
+            </div>
 
             <div class="lower">
               I'm inspiring front-end developer<br />
@@ -60,24 +67,32 @@
 
     <section class="s2" id="work">
       <div class="section2">
+        <div class="work-background" aria-hidden="true">
+          <img
+            class="work-background-layer is-active"
+            src="apps/frontend/libs/images/works/w-img1.jpg"
+            alt=""
+          />
+          <img class="work-background-layer" alt="" />
+        </div>
         <div class="title_sec2">Work</div>
 
         <div class="work_img1">
           <div class="img">
-            <img class="w1" src="apps/frontend/libs/images/thumbnail2.jpg" />
+            <div class="work-image-frame">
+              <img
+                class="w1"
+                src="apps/frontend/libs/images/works/w-img1.jpg"
+                alt="Electrical installation model for a residential smart-home project"
+              />
+            </div>
           </div>
-          <div class="context_img">
-            <p>
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed non
-              mauris non diam rutrum sodales. Maecenas a nisi eget lectus varius
-              sollicitudin et at justo. In mattis lacus at quam condimentum, et
-              ornare urna fermentum. Nulla facilisi. Etiam libero lectus,
-              facilisis at leo non, fringilla vulputate mauris. Sed ornare velit
-              quis libero bibendum, consequat porttitor ante bibendum.
-              Pellentesque sed lorem diam. Nunc eget ipsum blandit, auctor neque
-              vel, aliquam est. Sed mollis quam est, sit amet volutpat erat
-              semper eu. Nullam sit amet imperdiet diam. Sed sit amet tellus
-              erat. Sed posuere elit nec odio tristique dapibus.
+          <div class="context_img" aria-live="polite" aria-atomic="true">
+            <p class="work-category">Hardware · Electrical systems</p>
+            <h3 class="work-title">Smart Home Electrical Model</h3>
+            <p class="work-description">
+              A scale model showing room-by-room wiring and electrical
+              components for a residential smart-home setup.
             </p>
           </div>
         </div>
@@ -228,6 +243,8 @@
       </div>
     </section>
     <script src="apps/frontend/scripts/journey-images.js?v=13" defer></script>
+    <script src="apps/frontend/scripts/work-scroll.js?v=1" defer></script>
+    <script src="apps/frontend/scripts/typewriter.js?v=1" defer></script>
     <script type="module" src="apps/frontend/scripts/mouse-ripple.js"></script>
   </body>
 </html>

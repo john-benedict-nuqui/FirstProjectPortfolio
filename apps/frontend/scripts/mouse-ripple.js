@@ -155,12 +155,16 @@ async function initializeRipple(targetImages) {
   );
   imageCamera.position.z = 10;
   const imageMeshes = targetImages.map((image, index) => {
-    const texture = new THREE.Texture(image);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.generateMipmaps = false;
-    texture.minFilter = THREE.LinearFilter;
-    texture.magFilter = THREE.LinearFilter;
-    texture.needsUpdate = true;
+    const createImageTexture = () => {
+      const texture = new THREE.Texture(image);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.generateMipmaps = false;
+      texture.minFilter = THREE.LinearFilter;
+      texture.magFilter = THREE.LinearFilter;
+      texture.needsUpdate = true;
+      return texture;
+    };
+    let texture = createImageTexture();
 
     const material = new THREE.ShaderMaterial({
       uniforms: {
@@ -254,6 +258,26 @@ async function initializeRipple(targetImages) {
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material);
     mesh.renderOrder = index;
     imageScene.add(mesh);
+    image.addEventListener("load", () => {
+      const previousTexture = texture;
+      texture = createImageTexture();
+      material.uniforms.uTexture.value = texture;
+      previousTexture.dispose();
+      material.uniforms.uImageAspect.value =
+        image.naturalWidth / image.naturalHeight;
+      image
+        .closest(".work-image-frame")
+        ?.style.setProperty(
+          "--work-aspect",
+          String(image.naturalWidth / image.naturalHeight),
+        );
+    });
+    image
+      .closest(".work-image-frame")
+      ?.style.setProperty(
+        "--work-aspect",
+        String(image.naturalWidth / image.naturalHeight),
+      );
     return { image, mesh, texture };
   });
 
@@ -295,6 +319,12 @@ async function initializeRipple(targetImages) {
     imageMeshes.forEach(({ image, mesh }) => {
       const rect = image.getBoundingClientRect();
       const material = mesh.material;
+      const imageFrame = image.closest(".work-image-frame");
+      if (imageFrame) {
+        material.opacity = Number.parseFloat(
+          getComputedStyle(imageFrame).opacity,
+        );
+      }
       material.uniforms.uDisplacement.value = renderTargets[next].texture;
       material.uniforms.uScreenRect.value.set(
         rect.left / window.innerWidth,
