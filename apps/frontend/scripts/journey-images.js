@@ -26,7 +26,10 @@ window.addEventListener("popstate", () => {
   }
 
   fullscreenHistoryEntry = false;
-  if (document.fullscreenElement && typeof document.exitFullscreen === "function") {
+  if (
+    document.fullscreenElement &&
+    typeof document.exitFullscreen === "function"
+  ) {
     document.exitFullscreen().catch((error) => {
       console.error("Could not exit fullscreen.", error);
     });
@@ -51,7 +54,10 @@ document.addEventListener("fullscreenchange", () => {
     }
 
     const activeElement = document.activeElement;
-    if (activeElement instanceof HTMLElement && wrapper.contains(activeElement)) {
+    if (
+      activeElement instanceof HTMLElement &&
+      wrapper.contains(activeElement)
+    ) {
       activeElement.blur();
     }
   });
@@ -73,10 +79,10 @@ imageWrappers.forEach((wrapper) => {
       event.preventDefault();
       setFullscreenScale(
         image,
-        getFullscreenScale(image) * Math.exp(-event.deltaY * 0.002)
+        getFullscreenScale(image) * Math.exp(-event.deltaY * 0.002),
       );
     },
-    { passive: false }
+    { passive: false },
   );
 
   let pinchStartDistance = 0;
@@ -84,20 +90,23 @@ imageWrappers.forEach((wrapper) => {
   const getTouchDistance = (touches) =>
     Math.hypot(
       touches[0].clientX - touches[1].clientX,
-      touches[0].clientY - touches[1].clientY
+      touches[0].clientY - touches[1].clientY,
     );
 
   image.addEventListener(
     "touchstart",
     (event) => {
-      if (document.fullscreenElement !== wrapper || event.touches.length !== 2) {
+      if (
+        document.fullscreenElement !== wrapper ||
+        event.touches.length !== 2
+      ) {
         return;
       }
 
       pinchStartDistance = getTouchDistance(event.touches);
       pinchStartScale = getFullscreenScale(image);
     },
-    { passive: true }
+    { passive: true },
   );
 
   image.addEventListener(
@@ -114,10 +123,11 @@ imageWrappers.forEach((wrapper) => {
       event.preventDefault();
       setFullscreenScale(
         image,
-        pinchStartScale * (getTouchDistance(event.touches) / pinchStartDistance)
+        pinchStartScale *
+          (getTouchDistance(event.touches) / pinchStartDistance),
       );
     },
-    { passive: false }
+    { passive: false },
   );
 
   const resetPinch = (event) => {
@@ -225,7 +235,10 @@ imageWrappers.forEach((wrapper) => {
         fullscreenHistoryEntry = true;
       }
     } catch (error) {
-      console.error("Could not display the Journey image in fullscreen.", error);
+      console.error(
+        "Could not display the Journey image in fullscreen.",
+        error,
+      );
     }
   });
 });
