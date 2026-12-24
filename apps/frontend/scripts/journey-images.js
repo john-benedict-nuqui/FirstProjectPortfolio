@@ -39,6 +39,23 @@ window.addEventListener("popstate", () => {
 const imageWrappers = document.querySelectorAll("#journey .img_div");
 const dismissTouchReveal = new WeakMap();
 
+document.querySelectorAll("#journey .video-play-button").forEach((button) => {
+  button.addEventListener("click", () => {
+    const video = document.createElement("video");
+    video.className = "video-player";
+    video.controls = true;
+    video.preload = "metadata";
+    video.playsInline = true;
+    video.poster = button.dataset.videoPoster;
+    video.src = button.dataset.videoSrc;
+
+    button.parentElement.replaceChildren(video);
+    video.play().catch((error) => {
+      console.error("Could not start the selected video.", error);
+    });
+  });
+});
+
 document.addEventListener("fullscreenchange", () => {
   if (document.fullscreenElement) {
     return;

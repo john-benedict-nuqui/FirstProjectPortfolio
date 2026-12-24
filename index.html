@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="apps/frontend/style/header.css" />
     <link rel="stylesheet" href="apps/frontend/style/section1.css" />
     <link rel="stylesheet" href="apps/frontend/style/section2.css" />
-    <link rel="stylesheet" href="apps/frontend/style/section3.css?v=7" />
+    <link rel="stylesheet" href="apps/frontend/style/section3.css?v=8" />
     <link rel="stylesheet" href="apps/frontend/style/section4.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -131,18 +131,40 @@
           <div class="journey_category">
             <h3 class="category_title">Hobbies</h3>
             <div class="img_div">
-              <video controls preload="metadata" poster="/videos/poster_El_Fili.jpg"
-                     style="max-width:100%; height:auto;">
-                <source src="/videos/Compressed_El_Fili.mp4" type="video/mp4">
-                Your browser doesn't support video.
-              </video>
+              <img
+                class="video-preview"
+                src="/videos/poster_El_Fili.jpg"
+                alt="El Fili video preview"
+              />
+              <button
+                class="video-play-button"
+                type="button"
+                aria-label="Play El Fili video"
+                data-video-src="/videos/Compressed_El_Fili.mp4"
+                data-video-poster="/videos/poster_El_Fili.jpg"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 5v14l11-7z" fill="currentColor" />
+                </svg>
+              </button>
             </div>
             <div class="img_div">
-              <video controls preload="metadata" poster="/videos/poster_Noli_Me_Tangere.jpg"
-                     style="max-width:100%; height:auto;">
-                <source src="/videos/Compressed_Noli_Me_Tangere.mp4" type="video/mp4">
-                Your browser doesn't support video.
-              </video>
+              <img
+                class="video-preview"
+                src="/videos/poster_Noli_Me_Tangere.jpg"
+                alt="Noli Me Tangere video preview"
+              />
+              <button
+                class="video-play-button"
+                type="button"
+                aria-label="Play Noli Me Tangere video"
+                data-video-src="/videos/Compressed_Noli_Me_Tangere.mp4"
+                data-video-poster="/videos/poster_Noli_Me_Tangere.jpg"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 5v14l11-7z" fill="currentColor" />
+                </svg>
+              </button>
             </div>
           </div>
         </div>
@@ -205,6 +227,6 @@
         </div>
       </div>
     </section>
-    <script src="apps/frontend/scripts/journey-images.js?v=12" defer></script>
+    <script src="apps/frontend/scripts/journey-images.js?v=13" defer></script>
   </body>
 </html>
