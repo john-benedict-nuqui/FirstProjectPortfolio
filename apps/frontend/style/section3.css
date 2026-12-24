@@ -70,6 +70,11 @@
   position: relative;
 }
 
+#journey .img_div.show-expand,
+#journey .img_div:focus-within {
+  z-index: 9;
+}
+
 #journey .video-preview {
   display: block;
   width: 200px;
@@ -144,6 +149,11 @@
 #journey .img_div:focus-within .img-expand-button {
   opacity: 1;
   pointer-events: auto;
+}
+
+#journey .img_div:fullscreen:not(.show-expand) .img-expand-button {
+  opacity: 0;
+  pointer-events: none;
 }
 
 #journey .img-expand-button:focus-visible {

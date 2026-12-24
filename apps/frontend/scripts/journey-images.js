@@ -38,6 +38,33 @@ window.addEventListener("popstate", () => {
 
 const imageWrappers = document.querySelectorAll("#journey .img_div");
 const dismissTouchReveal = new WeakMap();
+const fullscreenControlTimers = new WeakMap();
+
+const clearFullscreenControlTimer = (wrapper) => {
+  window.clearTimeout(fullscreenControlTimers.get(wrapper));
+  fullscreenControlTimers.delete(wrapper);
+};
+
+const revealFullscreenControl = (wrapper, button) => {
+  if (document.fullscreenElement !== wrapper) {
+    return;
+  }
+
+  wrapper.classList.add("show-expand");
+  clearFullscreenControlTimer(wrapper);
+  fullscreenControlTimers.set(
+    wrapper,
+    window.setTimeout(() => {
+      fullscreenControlTimers.delete(wrapper);
+      if (
+        document.fullscreenElement === wrapper &&
+        !button.matches(":hover")
+      ) {
+        wrapper.classList.remove("show-expand");
+      }
+    }, 1400),
+  );
+};
 
 document.querySelectorAll("#journey .video-play-button").forEach((button) => {
   button.addEventListener("click", () => {
@@ -57,11 +84,16 @@ document.querySelectorAll("#journey .video-play-button").forEach((button) => {
 });
 
 document.addEventListener("fullscreenchange", () => {
-  if (document.fullscreenElement) {
-    return;
-  }
-
   imageWrappers.forEach((wrapper) => {
+    const expandButton = wrapper.querySelector(".img-expand-button");
+    if (document.fullscreenElement === wrapper) {
+      if (expandButton instanceof HTMLButtonElement) {
+        revealFullscreenControl(wrapper, expandButton);
+      }
+      return;
+    }
+
+    clearFullscreenControlTimer(wrapper);
     wrapper.classList.remove("show-expand");
     wrapper.classList.remove("touch-active");
     const image = wrapper.querySelector(".img_s3");
@@ -178,6 +210,16 @@ imageWrappers.forEach((wrapper) => {
   `;
   wrapper.append(expandButton);
 
+  wrapper.addEventListener("pointermove", () => {
+    revealFullscreenControl(wrapper, expandButton);
+  });
+  wrapper.addEventListener("pointerleave", () => {
+    if (document.fullscreenElement === wrapper) {
+      clearFullscreenControlTimer(wrapper);
+      wrapper.classList.remove("show-expand");
+    }
+  });
+
   let hoverTimeout;
   let touchRevealed = false;
   let touchRevealPending = false;
@@ -239,6 +281,15 @@ imageWrappers.forEach((wrapper) => {
     touchRevealed = false;
     touchRevealPending = false;
     wrapper.classList.remove("touch-active");
+
+    if (document.fullscreenElement === wrapper) {
+      try {
+        await document.exitFullscreen();
+      } catch (error) {
+        console.error("Could not exit fullscreen.", error);
+      }
+      return;
+    }
 
     if (typeof wrapper.requestFullscreen !== "function") {
       console.error("Fullscreen is not supported in this browser.");
