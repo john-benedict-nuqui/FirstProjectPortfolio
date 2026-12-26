@@ -6,7 +6,7 @@
     <link rel="stylesheet" href="apps/frontend/style/main.css" />
     <link rel="stylesheet" href="apps/frontend/style/header.css" />
     <link rel="stylesheet" href="apps/frontend/style/section1.css" />
-    <link rel="stylesheet" href="apps/frontend/style/section2.css?v=2" />
+    <link rel="stylesheet" href="apps/frontend/style/section2.css?v=10" />
     <link rel="stylesheet" href="apps/frontend/style/section3.css?v=9" />
     <link rel="stylesheet" href="apps/frontend/style/section4.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -78,10 +78,14 @@
         <div class="work_img1">
           <div class="img">
             <div class="work-image-frame">
-              <img
-                class="w1"
-                src="/media/images/works/work1/w1-img1.webp"
-                alt="Work 1 image 1 of 4" />
+              <div class="work-image-viewport">
+                <div class="work-image-track">
+                  <img
+                    class="work-slide-image"
+                    src="/media/images/works/work1/w1-img1.webp"
+                    alt="Work 1 image 1 of 4" />
+                </div>
+              </div>
               <div
                 class="work-slider-controls"
                 role="group"
@@ -105,6 +109,10 @@
                     aria-hidden="true" />
                 </button>
               </div>
+              <div
+                class="work-image-pagination"
+                role="group"
+                aria-label="Work 1 image selection"></div>
             </div>
           </div>
           <div class="context_img" aria-live="off">
@@ -293,8 +301,8 @@
     </section>
     <script src="apps/frontend/scripts/media-fallback.js?v=1" defer></script>
     <script src="apps/frontend/scripts/journey-images.js?v=13" defer></script>
-    <script src="apps/frontend/scripts/work-scroll.js?v=4" defer></script>
+    <script src="apps/frontend/scripts/work-scroll.js?v=9" defer></script>
     <script src="apps/frontend/scripts/typewriter.js?v=1" defer></script>
-    <script type="module" src="apps/frontend/scripts/mouse-ripple.js"></script>
+    <script type="module" src="apps/frontend/scripts/mouse-ripple.js?v=2"></script>
   </body>
 </html>

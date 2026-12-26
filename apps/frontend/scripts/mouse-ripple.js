@@ -1,6 +1,6 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.module.js";
 
-const imageSelector = ".img1, .w1, #journey .img_s3, .p4";
+const imageSelector = ".img1, #journey .img_s3, .p4";
 const images = [...document.querySelectorAll(imageSelector)].filter(
   (image) => image instanceof HTMLImageElement,
 );

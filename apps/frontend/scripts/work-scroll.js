@@ -1,7 +1,8 @@
 const workSection = document.querySelector("#work");
 const workStage = workSection?.querySelector(".work_img1");
-const workImageFrame = workSection?.querySelector(".work-image-frame");
-const workImage = workSection?.querySelector(".w1");
+const workImageTrack = workSection?.querySelector(".work-image-track");
+const workImageViewport = workSection?.querySelector(".work-image-viewport");
+const workImagePagination = workSection?.querySelector(".work-image-pagination");
 const workCategory = workSection?.querySelector(".work-category");
 const workTitle = workSection?.querySelector(".work-title");
 const workDescription = workSection?.querySelector(".work-description");
@@ -44,8 +45,9 @@ const workFolders = [
 if (
   workSection instanceof HTMLElement &&
   workStage instanceof HTMLElement &&
-  workImageFrame instanceof HTMLElement &&
-  workImage instanceof HTMLImageElement &&
+  workImageTrack instanceof HTMLElement &&
+  workImageViewport instanceof HTMLElement &&
+  workImagePagination instanceof HTMLElement &&
   workCategory instanceof HTMLElement &&
   workTitle instanceof HTMLElement &&
   workDescription instanceof HTMLElement &&
@@ -61,11 +63,103 @@ if (
   let activeBackgroundLayer = 0;
   let transitionId = 0;
   let transitionTimer;
-  let controlsHideTimer;
+  let transitionEndHandler;
   let scrollFrame = 0;
-  let keyboardNavigation = false;
+  let activeWorkImages = [];
 
-  const displayImage = (folderIndex, imageIndex) => {
+  const clearPendingTransition = () => {
+    window.clearTimeout(transitionTimer);
+    if (transitionEndHandler) {
+      workImageTrack.removeEventListener(
+        "transitionend",
+        transitionEndHandler,
+      );
+      transitionEndHandler = undefined;
+    }
+  };
+
+  const createSlide = (imagePath, alt = "", isClone = false) => {
+    const image = document.createElement("img");
+    image.className = "work-slide-image";
+    image.src = imagePath;
+    image.alt = alt;
+    image.draggable = false;
+    if (isClone || !alt) {
+      image.setAttribute("aria-hidden", "true");
+    }
+    return image;
+  };
+
+  const renderWorkImageTrack = (folderIndex, imageIndex) => {
+    const folder = workFolders[folderIndex];
+    const slides = [
+      createSlide(folder.images[folder.images.length - 1], "", true),
+      ...folder.images.map((imagePath, index) =>
+        createSlide(
+          imagePath,
+          index === imageIndex
+            ? `${folder.name} image ${index + 1} of ${folder.images.length}`
+            : "",
+        ),
+      ),
+      createSlide(folder.images[0], "", true),
+    ];
+
+    workImageTrack.classList.add("is-resetting");
+    workImageTrack.replaceChildren(...slides);
+    workImageTrack.style.transform = `translateX(-${(imageIndex + 1) * 100}%)`;
+    activeWorkImages = slides.slice(1, -1);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        workImageTrack.classList.remove("is-resetting");
+      });
+    });
+
+    return activeWorkImages[imageIndex];
+  };
+
+  const updatePagination = (folderIndex, imageIndex) => {
+    const folder = workFolders[folderIndex];
+    const renderedFolderIndex = Number(workImagePagination.dataset.folderIndex);
+
+    if (renderedFolderIndex !== folderIndex) {
+      const buttons = folder.images.map((_, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "work-image-progress";
+        button.setAttribute(
+          "aria-label",
+          `Show image ${index + 1} of ${folder.images.length} in ${folder.name}`,
+        );
+        button.addEventListener("click", () => {
+          displayImage(
+            folderIndex,
+            index,
+            index >= activeImageIndex ? 1 : -1,
+          );
+        });
+        return button;
+      });
+
+      workImagePagination.replaceChildren(...buttons);
+      workImagePagination.dataset.folderIndex = String(folderIndex);
+      workImagePagination.setAttribute(
+        "aria-label",
+        `${folder.name} image selection`,
+      );
+    }
+
+    [...workImagePagination.children].forEach((button, index) => {
+      button.classList.toggle("is-active", index === imageIndex);
+      if (index === imageIndex) {
+        button.setAttribute("aria-current", "step");
+      } else {
+        button.removeAttribute("aria-current");
+      }
+    });
+  };
+
+  const displayImage = (folderIndex, imageIndex, direction = 1) => {
     if (
       folderIndex === activeFolderIndex &&
       imageIndex === activeImageIndex
@@ -73,106 +167,134 @@ if (
       return;
     }
 
+    const currentTransition = ++transitionId;
+    clearPendingTransition();
+    const folderChanged = folderIndex !== activeFolderIndex;
+    const previousImageIndex = activeImageIndex;
     activeFolderIndex = folderIndex;
     activeImageIndex = imageIndex;
 
     const folder = workFolders[folderIndex];
     const imagePath = folder.images[imageIndex];
-    const currentTransition = ++transitionId;
+    const wrapsForward =
+      !folderChanged &&
+      direction > 0 &&
+      previousImageIndex === folder.images.length - 1 &&
+      imageIndex === 0;
+    const wrapsBackward =
+      !folderChanged &&
+      direction < 0 &&
+      previousImageIndex === 0 &&
+      imageIndex === folder.images.length - 1;
+    const trackIndex = folderChanged
+      ? 1
+      : wrapsForward
+        ? folder.images.length + 1
+        : wrapsBackward
+          ? 0
+          : imageIndex + 1;
+    const resetTrackIndex = wrapsForward
+      ? 1
+      : wrapsBackward
+        ? folder.images.length
+        : null;
+    const targetImage = folderChanged
+      ? renderWorkImageTrack(folderIndex, imageIndex)
+      : activeWorkImages[imageIndex];
     const nextBackgroundIndex = 1 - activeBackgroundLayer;
     const nextBackgroundLayer = workBackgroundLayers[nextBackgroundIndex];
 
-    window.clearTimeout(transitionTimer);
     workStage.classList.add("is-changing");
-
-    transitionTimer = window.setTimeout(() => {
-      if (currentTransition !== transitionId) {
-        return;
+    activeWorkImages.forEach((image, index) => {
+      if (index === imageIndex) {
+        image.alt = `${folder.name} image ${index + 1} of ${folder.images.length}`;
+        image.removeAttribute("aria-hidden");
+      } else {
+        image.alt = "";
+        image.setAttribute("aria-hidden", "true");
       }
+    });
+    workCategory.textContent = `Work folder ${folderIndex + 1} of ${workFolders.length}`;
+    workTitle.textContent = folder.name;
+    workDescription.textContent = `Image ${imageIndex + 1} of ${folder.images.length}`;
+    workSliderControls.setAttribute("aria-label", `${folder.name} images`);
+    previousButton.setAttribute("aria-label", `Previous image in ${folder.name}`);
+    nextButton.setAttribute("aria-label", `Next image in ${folder.name}`);
+    nextBackgroundLayer.src = imagePath;
+    updatePagination(folderIndex, imageIndex);
 
-      workImage.src = imagePath;
-      workImage.alt = `${folder.name} image ${imageIndex + 1} of ${folder.images.length}`;
-      workCategory.textContent = `Work folder ${folderIndex + 1} of ${workFolders.length}`;
-      workTitle.textContent = folder.name;
-      workDescription.textContent = `Image ${imageIndex + 1} of ${folder.images.length}`;
-      workSliderControls.setAttribute("aria-label", `${folder.name} images`);
-      previousButton.setAttribute("aria-label", `Previous image in ${folder.name}`);
-      nextButton.setAttribute("aria-label", `Next image in ${folder.name}`);
-      nextBackgroundLayer.src = imagePath;
+    Promise.all([targetImage.decode(), nextBackgroundLayer.decode()]).then(
+      () => {
+        if (currentTransition !== transitionId) {
+          return;
+        }
 
-      Promise.all([workImage.decode(), nextBackgroundLayer.decode()]).then(
-        () => {
-          if (currentTransition === transitionId) {
-            nextBackgroundLayer.classList.add("is-active");
-            workBackgroundLayers[activeBackgroundLayer].classList.remove(
-              "is-active",
-            );
-            activeBackgroundLayer = nextBackgroundIndex;
-            workStage.classList.remove("is-changing");
+        const completeTransition = () => {
+          if (currentTransition !== transitionId) {
+            return;
           }
-        },
-        (error) => {
-          if (currentTransition === transitionId) {
-            workStage.classList.remove("is-changing");
+
+          clearPendingTransition();
+          if (resetTrackIndex !== null) {
+            workImageTrack.classList.add("is-resetting");
+            workImageTrack.style.transform = `translateX(-${resetTrackIndex * 100}%)`;
+            window.requestAnimationFrame(() => {
+              workImageTrack.classList.remove("is-resetting");
+            });
           }
-          console.error("Could not load the selected work image.", error);
-        },
-      );
-    }, 180);
+          nextBackgroundLayer.classList.add("is-active");
+          workBackgroundLayers[activeBackgroundLayer].classList.remove(
+            "is-active",
+          );
+          activeBackgroundLayer = nextBackgroundIndex;
+          workStage.classList.remove("is-changing");
+        };
+
+        if (
+          folderChanged ||
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ) {
+          if (!folderChanged) {
+            workImageTrack.style.transform = `translateX(-${trackIndex * 100}%)`;
+          }
+          completeTransition();
+          return;
+        }
+
+        transitionEndHandler = (event) => {
+          if (
+            event.target === workImageTrack &&
+            event.propertyName === "transform"
+          ) {
+            completeTransition();
+          }
+        };
+        workImageTrack.addEventListener("transitionend", transitionEndHandler);
+        transitionTimer = window.setTimeout(completeTransition, 800);
+        workImageTrack.style.transform = `translateX(-${trackIndex * 100}%)`;
+      },
+      (error) => {
+        if (currentTransition !== transitionId) {
+          return;
+        }
+
+        workStage.classList.remove("is-changing");
+        console.error("Could not load the selected work image.", error);
+      },
+    );
   };
 
   const changeImage = (direction) => {
     const images = workFolders[activeFolderIndex].images;
     const nextImageIndex =
       (activeImageIndex + direction + images.length) % images.length;
-    displayImage(activeFolderIndex, nextImageIndex);
+    displayImage(activeFolderIndex, nextImageIndex, direction);
   };
-
-  const hideControlsAfterDelay = () => {
-    window.clearTimeout(controlsHideTimer);
-    workStage.classList.add("show-controls");
-    controlsHideTimer = window.setTimeout(() => {
-      if (
-        !workImageFrame.matches(":hover") &&
-        !(
-          keyboardNavigation &&
-          workImageFrame.contains(document.activeElement)
-        )
-      ) {
-        workStage.classList.remove("show-controls");
-      }
-    }, 2000);
-  };
-
-  const revealControls = () => {
-    window.clearTimeout(controlsHideTimer);
-    workStage.classList.remove("show-controls");
-  };
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Tab") {
-      keyboardNavigation = true;
-    }
-  });
-  workImageFrame.addEventListener("pointerdown", () => {
-    keyboardNavigation = false;
-  });
-  workImageFrame.addEventListener("pointerenter", revealControls);
-  workImageFrame.addEventListener("pointerleave", hideControlsAfterDelay);
-  workImageFrame.addEventListener("focusin", (event) => {
-    if (keyboardNavigation && event.target instanceof HTMLElement) {
-      revealControls();
-      workStage.classList.add("show-controls");
-    }
-  });
-  workImageFrame.addEventListener("focusout", (event) => {
-    if (!workImageFrame.contains(event.relatedTarget)) {
-      hideControlsAfterDelay();
-    }
-  });
 
   previousButton.addEventListener("click", () => changeImage(-1));
   nextButton.addEventListener("click", () => changeImage(1));
+  renderWorkImageTrack(activeFolderIndex, activeImageIndex);
+  updatePagination(activeFolderIndex, activeImageIndex);
 
   const updateFolderFromScroll = () => {
     scrollFrame = 0;
@@ -190,7 +312,7 @@ if (
     );
 
     if (folderIndex !== activeFolderIndex) {
-      displayImage(folderIndex, 0);
+      displayImage(folderIndex, 0, folderIndex > activeFolderIndex ? 1 : -1);
     }
   };
 
