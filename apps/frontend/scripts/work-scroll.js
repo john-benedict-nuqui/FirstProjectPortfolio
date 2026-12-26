@@ -16,6 +16,7 @@ const workBackgroundLayers = workSection?.querySelectorAll(
 const workFolders = [
   {
     name: "Work 1",
+    containImageNumbers: [2],
     images: [
       "/media/images/works/work1/w1-img1.webp",
       "/media/images/works/work1/w1-img2.webp",
@@ -33,6 +34,7 @@ const workFolders = [
   },
   {
     name: "Work 3",
+    containImageNumbers: [4],
     images: [
       "/media/images/works/work3/w3-img1.webp",
       "/media/images/works/work3/w3-img2.webp",
@@ -78,9 +80,17 @@ if (
     }
   };
 
-  const createSlide = (imagePath, alt = "", isClone = false) => {
+  const createSlide = (
+    imagePath,
+    alt = "",
+    isClone = false,
+    isPortrait = false,
+  ) => {
     const image = document.createElement("img");
     image.className = "work-slide-image";
+    if (isPortrait) {
+      image.classList.add("is-portrait");
+    }
     image.src = imagePath;
     image.alt = alt;
     image.draggable = false;
@@ -92,17 +102,26 @@ if (
 
   const renderWorkImageTrack = (folderIndex, imageIndex) => {
     const folder = workFolders[folderIndex];
+    const isPortrait = (index) =>
+      folder.containImageNumbers?.includes(index + 1) ?? false;
     const slides = [
-      createSlide(folder.images[folder.images.length - 1], "", true),
+      createSlide(
+        folder.images[folder.images.length - 1],
+        "",
+        true,
+        isPortrait(folder.images.length - 1),
+      ),
       ...folder.images.map((imagePath, index) =>
         createSlide(
           imagePath,
           index === imageIndex
             ? `${folder.name} image ${index + 1} of ${folder.images.length}`
             : "",
+          false,
+          isPortrait(index),
         ),
       ),
-      createSlide(folder.images[0], "", true),
+      createSlide(folder.images[0], "", true, isPortrait(0)),
     ];
 
     workImageTrack.classList.add("is-resetting");

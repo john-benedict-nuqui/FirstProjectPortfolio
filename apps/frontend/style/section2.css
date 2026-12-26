@@ -129,8 +129,12 @@
   width: 100%;
   height: 100%;
   border-radius: inherit;
-  object-fit: contain;
+  object-fit: cover;
   background: rgba(106, 119, 124, 0.16);
+}
+
+.work-slide-image.is-portrait {
+  object-fit: contain;
 }
 
 .work-slider-controls {
