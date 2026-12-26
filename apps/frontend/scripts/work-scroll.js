@@ -16,27 +16,27 @@ const workFolders = [
   {
     name: "Work 1",
     images: [
-      "/media/images/works/work1/w1-img1.jpg",
-      "/media/images/works/work1/w1-img2.jpg",
-      "/media/images/works/work1/w1-img3.jpg",
-      "/media/images/works/work1/w1-img4.jpeg",
+      "/media/images/works/work1/w1-img1.webp",
+      "/media/images/works/work1/w1-img2.webp",
+      "/media/images/works/work1/w1-img3.webp",
+      "/media/images/works/work1/w1-img4.webp",
     ],
   },
   {
     name: "Work 2",
     images: [
-      "/media/images/works/work2/w2-img1.jpg",
-      "/media/images/works/work2/w2-img2.jpg",
-      "/media/images/works/work2/w2-img3.jpg",
+      "/media/images/works/work2/w2-img1.webp",
+      "/media/images/works/work2/w2-img2.webp",
+      "/media/images/works/work2/w2-img3.webp",
     ],
   },
   {
     name: "Work 3",
     images: [
-      "/media/images/works/work3/w3-img1.jpg",
-      "/media/images/works/work3/w3-img2.jpg",
-      "/media/images/works/work3/w3-img3.jpg",
-      "/media/images/works/work3/w3-img4.jpg",
+      "/media/images/works/work3/w3-img1.webp",
+      "/media/images/works/work3/w3-img2.webp",
+      "/media/images/works/work3/w3-img3.webp",
+      "/media/images/works/work3/w3-img4.webp",
     ],
   },
 ];
