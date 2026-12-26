@@ -1,64 +1,83 @@
 const workSection = document.querySelector("#work");
 const workStage = workSection?.querySelector(".work_img1");
+const workImageFrame = workSection?.querySelector(".work-image-frame");
 const workImage = workSection?.querySelector(".w1");
 const workCategory = workSection?.querySelector(".work-category");
 const workTitle = workSection?.querySelector(".work-title");
 const workDescription = workSection?.querySelector(".work-description");
+const previousButton = workSection?.querySelector(".work-slide-previous");
+const nextButton = workSection?.querySelector(".work-slide-next");
+const workSliderControls = workSection?.querySelector(".work-slider-controls");
 const workBackgroundLayers = workSection?.querySelectorAll(
   ".work-background-layer",
 );
 
-const projects = [
+const workFolders = [
   {
-    image: "apps/frontend/libs/images/works/w-img1.jpg",
-    alt: "Electrical installation model for a residential smart-home project",
-    category: "Hardware · Electrical systems",
-    title: "Smart Home Electrical Model",
-    description:
-      "A scale model showing room-by-room wiring and electrical components for a residential smart-home setup.",
+    name: "Work 1",
+    images: [
+      "/media/images/works/work1/w1-img1.jpg",
+      "/media/images/works/work1/w1-img2.jpg",
+      "/media/images/works/work1/w1-img3.jpg",
+      "/media/images/works/work1/w1-img4.jpeg",
+    ],
   },
   {
-    image: "apps/frontend/libs/images/works/w-img2.jpeg",
-    alt: "Students presenting their completed smart-home electrical model",
-    category: "Teamwork · Project presentation",
-    title: "Building It Together",
-    description:
-      "Our team brought the electrical model to life, combining planning, wiring, and hands-on testing into one working project.",
+    name: "Work 2",
+    images: [
+      "/media/images/works/work2/w2-img1.jpg",
+      "/media/images/works/work2/w2-img2.jpg",
+      "/media/images/works/work2/w2-img3.jpg",
+    ],
   },
   {
-    image: "apps/frontend/libs/images/pr2.2.png",
-    alt: "Sorting algorithm visualizer showing a sequence of values as bars",
-    category: "Software · Data structures",
-    title: "Sorting Algorithm Visualizer",
-    description:
-      "A desktop application that demonstrates sorting algorithms, including Bubble, Insertion, Selection, Shell, and Merge Sort.",
+    name: "Work 3",
+    images: [
+      "/media/images/works/work3/w3-img1.jpg",
+      "/media/images/works/work3/w3-img2.jpg",
+      "/media/images/works/work3/w3-img3.jpg",
+      "/media/images/works/work3/w3-img4.jpg",
+    ],
   },
 ];
 
 if (
   workSection instanceof HTMLElement &&
   workStage instanceof HTMLElement &&
+  workImageFrame instanceof HTMLElement &&
   workImage instanceof HTMLImageElement &&
   workCategory instanceof HTMLElement &&
   workTitle instanceof HTMLElement &&
   workDescription instanceof HTMLElement &&
+  previousButton instanceof HTMLButtonElement &&
+  nextButton instanceof HTMLButtonElement &&
+  workSliderControls instanceof HTMLElement &&
   workBackgroundLayers instanceof NodeList &&
   workBackgroundLayers.length === 2 &&
   [...workBackgroundLayers].every((layer) => layer instanceof HTMLImageElement)
 ) {
-  let activeProject = 0;
+  let activeFolderIndex = 0;
+  let activeImageIndex = 0;
   let activeBackgroundLayer = 0;
   let transitionId = 0;
   let transitionTimer;
+  let controlsHideTimer;
   let scrollFrame = 0;
+  let keyboardNavigation = false;
 
-  const displayProject = (index) => {
-    if (index === activeProject) {
+  const displayImage = (folderIndex, imageIndex) => {
+    if (
+      folderIndex === activeFolderIndex &&
+      imageIndex === activeImageIndex
+    ) {
       return;
     }
 
-    activeProject = index;
-    const project = projects[index];
+    activeFolderIndex = folderIndex;
+    activeImageIndex = imageIndex;
+
+    const folder = workFolders[folderIndex];
+    const imagePath = folder.images[imageIndex];
     const currentTransition = ++transitionId;
     const nextBackgroundIndex = 1 - activeBackgroundLayer;
     const nextBackgroundLayer = workBackgroundLayers[nextBackgroundIndex];
@@ -71,12 +90,15 @@ if (
         return;
       }
 
-      workImage.src = project.image;
-      workImage.alt = project.alt;
-      workCategory.textContent = project.category;
-      workTitle.textContent = project.title;
-      workDescription.textContent = project.description;
-      nextBackgroundLayer.src = project.image;
+      workImage.src = imagePath;
+      workImage.alt = `${folder.name} image ${imageIndex + 1} of ${folder.images.length}`;
+      workCategory.textContent = `Work folder ${folderIndex + 1} of ${workFolders.length}`;
+      workTitle.textContent = folder.name;
+      workDescription.textContent = `Image ${imageIndex + 1} of ${folder.images.length}`;
+      workSliderControls.setAttribute("aria-label", `${folder.name} images`);
+      previousButton.setAttribute("aria-label", `Previous image in ${folder.name}`);
+      nextButton.setAttribute("aria-label", `Next image in ${folder.name}`);
+      nextBackgroundLayer.src = imagePath;
 
       Promise.all([workImage.decode(), nextBackgroundLayer.decode()]).then(
         () => {
@@ -99,30 +121,82 @@ if (
     }, 180);
   };
 
-  const updateProjectFromScroll = () => {
+  const changeImage = (direction) => {
+    const images = workFolders[activeFolderIndex].images;
+    const nextImageIndex =
+      (activeImageIndex + direction + images.length) % images.length;
+    displayImage(activeFolderIndex, nextImageIndex);
+  };
+
+  const hideControlsAfterDelay = () => {
+    window.clearTimeout(controlsHideTimer);
+    workStage.classList.add("show-controls");
+    controlsHideTimer = window.setTimeout(() => {
+      if (
+        !workImageFrame.matches(":hover") &&
+        !(
+          keyboardNavigation &&
+          workImageFrame.contains(document.activeElement)
+        )
+      ) {
+        workStage.classList.remove("show-controls");
+      }
+    }, 2000);
+  };
+
+  const revealControls = () => {
+    window.clearTimeout(controlsHideTimer);
+    workStage.classList.remove("show-controls");
+  };
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Tab") {
+      keyboardNavigation = true;
+    }
+  });
+  workImageFrame.addEventListener("pointerdown", () => {
+    keyboardNavigation = false;
+  });
+  workImageFrame.addEventListener("pointerenter", revealControls);
+  workImageFrame.addEventListener("pointerleave", hideControlsAfterDelay);
+  workImageFrame.addEventListener("focusin", (event) => {
+    if (keyboardNavigation && event.target instanceof HTMLElement) {
+      revealControls();
+      workStage.classList.add("show-controls");
+    }
+  });
+  workImageFrame.addEventListener("focusout", (event) => {
+    if (!workImageFrame.contains(event.relatedTarget)) {
+      hideControlsAfterDelay();
+    }
+  });
+
+  previousButton.addEventListener("click", () => changeImage(-1));
+  nextButton.addEventListener("click", () => changeImage(1));
+
+  const updateFolderFromScroll = () => {
     scrollFrame = 0;
     const scrollDistance = workSection.offsetHeight - window.innerHeight;
     const progress =
       scrollDistance > 0
         ? Math.min(
             1,
-            Math.max(
-              0,
-              -workSection.getBoundingClientRect().top / scrollDistance,
-            ),
+            Math.max(0, -workSection.getBoundingClientRect().top / scrollDistance),
           )
         : 0;
-    const projectIndex = Math.min(
-      projects.length - 1,
-      Math.floor(progress * projects.length),
+    const folderIndex = Math.min(
+      workFolders.length - 1,
+      Math.floor(progress * workFolders.length),
     );
 
-    displayProject(projectIndex);
+    if (folderIndex !== activeFolderIndex) {
+      displayImage(folderIndex, 0);
+    }
   };
 
   const scheduleUpdate = () => {
     if (scrollFrame === 0) {
-      scrollFrame = window.requestAnimationFrame(updateProjectFromScroll);
+      scrollFrame = window.requestAnimationFrame(updateFolderFromScroll);
     }
   };
 

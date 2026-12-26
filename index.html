@@ -53,14 +53,13 @@
           </div>
 
           <div class="picture">
-            <img class="img1" src="apps/frontend/libs/images/thumbnail1.jpg" />
+            <img class="img1" src="/media/images/thumbnail1.jpg" />
           </div>
         </div>
 
         <div class="navigator_div">
-          <a class="journey" href="#journey">Journey</a>
-          <a class="portfolio" href="#work">Portfolio</a>
-          <a class="projects" href="#contact">Projects</a>
+          <a class="journey" href="#work">Journey</a>
+          <a class="projects" href="#journey">Projects</a>
         </div>
       </div>
     </section>
@@ -70,30 +69,42 @@
         <div class="work-background" aria-hidden="true">
           <img
             class="work-background-layer is-active"
-            src="apps/frontend/libs/images/works/w-img1.jpg"
-            alt=""
-          />
+            src="/media/images/works/work1/w1-img1.jpg"
+            alt="" />
           <img class="work-background-layer" alt="" />
         </div>
-        <div class="title_sec2">Work</div>
+        <div class="title_sec2">Journey</div>
 
         <div class="work_img1">
           <div class="img">
             <div class="work-image-frame">
               <img
                 class="w1"
-                src="apps/frontend/libs/images/works/w-img1.jpg"
-                alt="Electrical installation model for a residential smart-home project"
-              />
+                src="/media/images/works/work1/w1-img1.jpg"
+                alt="Work 1 image 1 of 4" />
+              <div
+                class="work-slider-controls"
+                role="group"
+                aria-label="Work 1 images">
+                <button
+                  class="work-slide-button work-slide-previous"
+                  type="button"
+                  aria-label="Previous image">
+                  <span aria-hidden="true">&lsaquo;</span>
+                </button>
+                <button
+                  class="work-slide-button work-slide-next"
+                  type="button"
+                  aria-label="Next image">
+                  <span aria-hidden="true">&rsaquo;</span>
+                </button>
+              </div>
             </div>
           </div>
-          <div class="context_img" aria-live="polite" aria-atomic="true">
-            <p class="work-category">Hardware · Electrical systems</p>
-            <h3 class="work-title">Smart Home Electrical Model</h3>
-            <p class="work-description">
-              A scale model showing room-by-room wiring and electrical
-              components for a residential smart-home setup.
-            </p>
+          <div class="context_img" aria-live="off">
+            <p class="work-category">Work folder 1 of 3</p>
+            <h3 class="work-title">Work 1</h3>
+            <p class="work-description">Image 1 of 4</p>
           </div>
         </div>
       </div>
@@ -101,46 +112,67 @@
 
     <section class="s3" id="journey">
       <div class="section3">
-        <div class="title_sec3">Journey</div>
+        <div class="title_sec3">Projects</div>
 
         <div class="grid_s3">
           <div class="journey_category">
             <h3 class="category_title">Hardware</h3>
             <div class="img_div">
-              <img class="img_s3" src="apps/frontend/libs/images/electronics/e-img3.jpg" alt="" />
+              <img
+                class="img_s3"
+                src="/media/images/electronics/e-img3.jpg"
+                alt="" />
             </div>
             <div class="img_div">
-              <img class="img_s3" src="apps/frontend/libs/images/electronics/e-img2.jpg" alt="" />
+              <img
+                class="img_s3"
+                src="/media/images/electronics/e-img2.jpg"
+                alt="" />
             </div>
             <div class="img_div">
-              <img class="img_s3" src="apps/frontend/libs/images/electronics/e-img1.jpg" alt="" />
+              <img
+                class="img_s3"
+                src="/media/images/electronics/e-img1.jpg"
+                alt="" />
             </div>
           </div>
 
           <div class="journey_category">
             <h3 class="category_title">Networking</h3>
             <div class="img_div">
-              <img class="img_s3" src="apps/frontend/libs/images/networking/n-img1.png" alt="" />
+              <img
+                class="img_s3"
+                src="/media/images/networking/n-img1.png"
+                alt="" />
             </div>
             <div class="img_div">
-              <img class="img_s3" src="apps/frontend/libs/images/networking/n-img2.png" alt="" />
+              <img
+                class="img_s3"
+                src="/media/images/networking/n-img2.png"
+                alt="" />
             </div>
-            <div class="img_div">
-              <img class="img_s3" src="apps/frontend/libs/images/networking/n-img1.png" alt="" />
-            </div>
+            <!-- <div class="img_div">
+              <img class="img_s3" src="/media/images/networking/n-img1.png" alt="" />
+            </div> -->
           </div>
 
           <div class="journey_category">
             <h3 class="category_title">Software</h3>
             <div class="img_div">
-              <img class="img_s3" src="apps/frontend/libs/images/software/s-img1.png" alt="" />
+              <img
+                class="img_s3"
+                src="/media/images/software/s-img1.png"
+                alt="" />
             </div>
             <div class="img_div">
-              <img class="img_s3" src="apps/frontend/libs/images/software/s-img2.png" alt="" />
+              <img
+                class="img_s3"
+                src="/media/images/software/s-img2.png"
+                alt="" />
             </div>
-            <div class="img_div">
-              <img class="img_s3" src="apps/frontend/libs/images/software/s-img1.png" alt="" />
-            </div>
+            <!-- <div class="img_div">
+              <img class="img_s3" src="/media/images/software/s-img1.png" alt="" />
+            </div> -->
           </div>
 
           <div class="journey_category">
@@ -148,16 +180,14 @@
             <div class="img_div">
               <img
                 class="video-preview"
-                src="/videos/poster_El_Fili.jpg"
-                alt="El Fili video preview"
-              />
+                src="/media/images/videos/poster_El_Fili.jpg"
+                alt="El Fili video preview" />
               <button
                 class="video-play-button"
                 type="button"
                 aria-label="Play El Fili video"
-                data-video-src="/videos/Compressed_El_Fili.mp4"
-                data-video-poster="/videos/poster_El_Fili.jpg"
-              >
+                data-video-src="/media/videos/Compressed_El_Fili.mp4"
+                data-video-poster="/media/images/videos/poster_El_Fili.jpg">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M8 5v14l11-7z" fill="currentColor" />
                 </svg>
@@ -166,16 +196,14 @@
             <div class="img_div">
               <img
                 class="video-preview"
-                src="/videos/poster_Noli_Me_Tangere.jpg"
-                alt="Noli Me Tangere video preview"
-              />
+                src="/media/images/videos/poster_Noli_Me_Tangere.jpg"
+                alt="Noli Me Tangere video preview" />
               <button
                 class="video-play-button"
                 type="button"
                 aria-label="Play Noli Me Tangere video"
-                data-video-src="/videos/Compressed_Noli_Me_Tangere.mp4"
-                data-video-poster="/videos/poster_Noli_Me_Tangere.jpg"
-              >
+                data-video-src="/media/videos/Compressed_Noli_Me_Tangere.mp4"
+                data-video-poster="/media/images/videos/poster_Noli_Me_Tangere.jpg">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M8 5v14l11-7z" fill="currentColor" />
                 </svg>
@@ -188,36 +216,48 @@
 
     <section class="sec4" id="contact">
       <div class="section4">
-        <video id="v4" autoplay muted loop>
+        <!-- <video id="v4" autoplay muted loop>
           <source
-            src="apps/frontend/libs/videos/Abstract White Satin Texture Background Motion.mp4"
+            src="/media/videos/Abstract White Satin Texture Background Motion.mp4"
             type="video/mp4" />
-        </video>
+        </video> -->
         <div class="sidebar">
           <div class="sbar_fb">
             <a href="https://www.facebook.com/JBenedixt/">
-              <img src="apps/frontend/libs/images/facebook.png" alt="" class="sbar" />
+              <img
+                src="/media/images/facebook.png"
+                alt=""
+                class="sbar" />
               <p>John Benedict Nuqui</p>
             </a>
           </div>
 
           <div class="sbar_fb">
             <a href="https://www.facebook.com/JBenedixt/">
-              <img src="apps/frontend/libs/images/google.png" alt="" class="sbar" />
+              <img
+                src="/media/images/google.png"
+                alt=""
+                class="sbar" />
               <p>nbenedictp</p>
             </a>
           </div>
 
           <div class="sbar_fb">
             <a href="https://www.facebook.com/JBenedixt/">
-              <img src="apps/frontend/libs/images/instagram.png" alt="" class="sbar" />
+              <img
+                src="/media/images/instagram.png"
+                alt=""
+                class="sbar" />
               <p>aozora</p>
             </a>
           </div>
 
           <div class="sbar_fb">
             <a href="https://github.com/john-benedict-nuqui">
-              <img src="apps/frontend/libs/images/github.png" alt="" class="sbar" />
+              <img
+                src="/media/images/github.png"
+                alt=""
+                class="sbar" />
               <p>aozora</p>
             </a>
           </div>
@@ -237,13 +277,17 @@
           </div>
 
           <div class="pic_s4">
-            <img src="apps/frontend/libs/images/thumbnail3.jpg" alt="" class="p4" />
+            <img
+              src="/media/images/thumbnail3.jpg"
+              alt=""
+              class="p4" />
           </div>
         </div>
       </div>
     </section>
+    <script src="apps/frontend/scripts/media-fallback.js?v=1" defer></script>
     <script src="apps/frontend/scripts/journey-images.js?v=13" defer></script>
-    <script src="apps/frontend/scripts/work-scroll.js?v=1" defer></script>
+    <script src="apps/frontend/scripts/work-scroll.js?v=4" defer></script>
     <script src="apps/frontend/scripts/typewriter.js?v=1" defer></script>
     <script type="module" src="apps/frontend/scripts/mouse-ripple.js"></script>
   </body>
