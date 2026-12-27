@@ -48,9 +48,10 @@ p {
 }
 
 html {
+  --scroll-header-offset: 100px;
   background-color: #fff;
   scroll-behavior: smooth;
-  scroll-padding-top: 100px;
+  scroll-padding-top: var(--scroll-header-offset);
 }
 
 img,
@@ -60,7 +61,8 @@ video {
 
 @media (max-width: 768px) {
   html {
-    scroll-padding-top: 72px;
+    --scroll-header-offset: 72px;
+    scroll-snap-type: y proximity;
   }
 
   body::before {

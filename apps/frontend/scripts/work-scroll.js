@@ -68,6 +68,34 @@ if (
   let transitionEndHandler;
   let scrollFrame = 0;
   let activeWorkImages = [];
+  const contrastCanvas = document.createElement("canvas");
+  contrastCanvas.width = 1;
+  contrastCanvas.height = 1;
+  const contrastContext = contrastCanvas.getContext("2d", {
+    willReadFrequently: true,
+  });
+
+  const updateWorkTextContrast = (image) => {
+    if (!contrastContext) {
+      console.error("Could not create a canvas to analyze the work image.");
+      return;
+    }
+
+    contrastContext.drawImage(image, 0, 0, 1, 1);
+    const [red, green, blue] = contrastContext.getImageData(0, 0, 1, 1).data;
+    const toLinear = (component) => {
+      const value = component / 255;
+      return value <= 0.04045
+        ? value / 12.92
+        : ((value + 0.055) / 1.055) ** 2.4;
+    };
+    const luminance =
+      0.2126 * toLinear(red) +
+      0.7152 * toLinear(green) +
+      0.0722 * toLinear(blue);
+
+    workSection.classList.toggle("has-dark-background", luminance < 0.42);
+  };
 
   const clearPendingTransition = () => {
     window.clearTimeout(transitionTimer);
@@ -279,6 +307,7 @@ if (
           }
 
           clearPendingTransition();
+          updateWorkTextContrast(nextBackgroundLayer);
           if (resetTrackIndex !== null) {
             workImageTrack.classList.add("is-resetting");
             workImageTrack.style.transform = `translateX(-${resetTrackIndex * 100}%)`;
@@ -339,6 +368,10 @@ if (
   nextButton.addEventListener("click", () => changeImage(1));
   renderWorkImageTrack(activeFolderIndex, activeImageIndex);
   updatePagination(activeFolderIndex, activeImageIndex);
+  workBackgroundLayers[activeBackgroundLayer].decode().then(
+    () => updateWorkTextContrast(workBackgroundLayers[activeBackgroundLayer]),
+    (error) => console.error("Could not analyze the current work image.", error),
+  );
 
   const updateFolderFromScroll = () => {
     scrollFrame = 0;
