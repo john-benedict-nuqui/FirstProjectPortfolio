@@ -290,7 +290,7 @@
 @media (max-width: 768px) {
   .section2 {
     top: 82px;
-    height: clamp(520px, calc(100svh - 96px), 700px);
+    height: min(700px, calc(100svh - 96px));
     margin: 0 16px;
     padding: 78px 22px 24px;
     border-radius: 28px;

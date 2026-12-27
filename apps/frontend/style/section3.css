@@ -66,6 +66,12 @@
   box-shadow: 0 3px 20px #027373;
 }
 
+@media (hover: none) {
+  #journey .img_div.touch-active .img_s3 {
+    transform: none;
+  }
+}
+
 #journey .img_div {
   position: relative;
 }
