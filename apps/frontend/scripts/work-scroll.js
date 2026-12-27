@@ -74,6 +74,17 @@ if (
   const contrastContext = contrastCanvas.getContext("2d", {
     willReadFrequently: true,
   });
+  const toLinear = (component) => {
+    const value = component / 255;
+    return value <= 0.04045
+      ? value / 12.92
+      : ((value + 0.055) / 1.055) ** 2.4;
+  };
+  const getRelativeLuminance = (red, green, blue) =>
+    0.2126 * toLinear(red) +
+    0.7152 * toLinear(green) +
+    0.0722 * toLinear(blue);
+  const darkTextLuminance = getRelativeLuminance(1, 38, 34);
 
   const updateWorkTextContrast = (image) => {
     if (!contrastContext) {
@@ -83,18 +94,15 @@ if (
 
     contrastContext.drawImage(image, 0, 0, 1, 1);
     const [red, green, blue] = contrastContext.getImageData(0, 0, 1, 1).data;
-    const toLinear = (component) => {
-      const value = component / 255;
-      return value <= 0.04045
-        ? value / 12.92
-        : ((value + 0.055) / 1.055) ** 2.4;
-    };
-    const luminance =
-      0.2126 * toLinear(red) +
-      0.7152 * toLinear(green) +
-      0.0722 * toLinear(blue);
+    const backgroundLuminance = getRelativeLuminance(red, green, blue);
+    const lightTextContrast = 1.05 / (backgroundLuminance + 0.05);
+    const darkTextContrast =
+      (backgroundLuminance + 0.05) / (darkTextLuminance + 0.05);
 
-    workSection.classList.toggle("has-dark-background", luminance < 0.42);
+    workSection.classList.toggle(
+      "has-dark-background",
+      lightTextContrast > darkTextContrast,
+    );
   };
 
   const clearPendingTransition = () => {
