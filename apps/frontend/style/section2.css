@@ -294,6 +294,12 @@
     margin: 0 16px;
     padding: 78px 22px 24px;
     border-radius: 28px;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .work-background-layer {
+    filter: brightness(0.82) saturate(1.4);
   }
 
   .title_sec2 {

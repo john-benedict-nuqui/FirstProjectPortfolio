@@ -91,13 +91,26 @@ if (
     if (isPortrait) {
       image.classList.add("is-portrait");
     }
-    image.src = imagePath;
+    image.decoding = "async";
+    if (isClone || !alt) {
+      image.dataset.src = imagePath;
+    } else {
+      image.src = imagePath;
+    }
     image.alt = alt;
     image.draggable = false;
     if (isClone || !alt) {
       image.setAttribute("aria-hidden", "true");
     }
     return image;
+  };
+
+  const loadSlide = (image) => {
+    if (!image.hasAttribute("src") && image.dataset.src) {
+      image.src = image.dataset.src;
+      delete image.dataset.src;
+    }
+    return image.decode();
   };
 
   const renderWorkImageTrack = (folderIndex, imageIndex) => {
@@ -220,6 +233,11 @@ if (
     const targetImage = folderChanged
       ? renderWorkImageTrack(folderIndex, imageIndex)
       : activeWorkImages[imageIndex];
+    const transitionImage = wrapsForward
+      ? workImageTrack.firstElementChild
+      : wrapsBackward
+        ? workImageTrack.lastElementChild
+        : targetImage;
     const nextBackgroundIndex = 1 - activeBackgroundLayer;
     const nextBackgroundLayer = workBackgroundLayers[nextBackgroundIndex];
 
@@ -239,10 +257,17 @@ if (
     workSliderControls.setAttribute("aria-label", `${folder.name} images`);
     previousButton.setAttribute("aria-label", `Previous image in ${folder.name}`);
     nextButton.setAttribute("aria-label", `Next image in ${folder.name}`);
+    nextBackgroundLayer.decoding = "async";
     nextBackgroundLayer.src = imagePath;
     updatePagination(folderIndex, imageIndex);
 
-    Promise.all([targetImage.decode(), nextBackgroundLayer.decode()]).then(
+    Promise.all([
+      loadSlide(targetImage),
+      transitionImage === targetImage
+        ? Promise.resolve()
+        : loadSlide(transitionImage),
+      nextBackgroundLayer.decode(),
+    ]).then(
       () => {
         if (currentTransition !== transitionId) {
           return;
