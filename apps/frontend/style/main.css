@@ -29,6 +29,7 @@ body::before {
   content: "";
   pointer-events: none;
   filter: hue-rotate(var(--page-water-hue, 0deg));
+  transition: filter 1000ms ease-in-out;
   animation: page-water-shift 24s ease-in-out infinite alternate;
 }
 
@@ -75,5 +76,6 @@ video {
 @media (prefers-reduced-motion: reduce) {
   body::before {
     animation: none;
+    transition: none;
   }
 }
