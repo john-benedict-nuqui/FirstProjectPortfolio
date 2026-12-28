@@ -69,7 +69,7 @@ const workFolders = [
     description:
       "Also during the midterm period of the first semester of our third year, for our CpE Elective 1 subject, we built a parol, a traditional Filipino Christmas lantern, controlled by the DIY Arduino board that we had built.",
     images: ["/media/images/works/work7/w7-img1.webp", "/media/images/works/work7/w7-img2.webp", "/media/images/works/work7/w7-img3.webp"],
-    video: "/media/images/works/work7/w7-vid1.mp4",
+    video: "/media/videos/work7/w7-vid1.mp4",
   },
   {
     name: "Work 8",
@@ -94,7 +94,7 @@ const workFolders = [
     description:
       "Also during the second semester of our third year, for our Microprocessors subject, we built a line follower robot. It uses infrared (IR) sensors to detect the line and motors to move along the path. The sensors tell apart the dark line from the lighter surface, and the robot adjusts the speed of its motors to correct its direction and stay on track. We also added a maintenance website hosted on an ESP32, which lets us access the robot wirelessly for maintenance.",
     images: ["/media/images/works/work10/w10-img1.webp", "/media/images/works/work10/w10-img2.webp"],
-    video: "/media/images/works/work10/w10-vid1.mp4",
+    video: "/media/videos/work10/w10-vid1.mp4",
   },
   {
     name: "Work 11",
@@ -111,7 +111,7 @@ const workFolders = [
     description:
       "Also during the second semester of our third year final term, for our CpE Elective 2 subject, we built OccuFlow: PLC-Based Visitor Monitoring, Ventilation Control, and Automated Access System with IoT Integration. It is a PLC-based intelligent system for visitor monitoring, climate control, and access management, built around an ESP32 with IoT integration. The setup converts 220V AC to 12V DC and is protected by a circuit breaker. It powers 12V actuators and sensors, including laser beam photoelectric sensors, PIR motion sensors, DC motors, a ventilation fan, LED indicators, and an LCD screen. The system detects people entering and exiting, automatically controls the ventilation and access mechanisms, and shows the current occupancy status through visual indicators.",
     images: ["/media/images/works/work12/w12-img1.webp", "/media/images/works/work12/w12-img2.webp", "/media/images/works/work12/w12-img3.webp"],
-    video: "/media/images/works/work12/w12-vid1.mp4",
+    video: "/media/videos/work12/w12-vid1.mp4",
   },
   {
     name: "Work 13",
@@ -120,7 +120,7 @@ const workFolders = [
     description:
       "During the first semester of our fourth year, for our Embedded Systems subject, we built a smart hand sanitizer dispenser controlled by an ESP32 microcontroller. It uses three sensors and stores data both online in a Firebase database and offline on an SD card. We also created a website with its own domain name, hosted on a cloud PC and made accessible over the internet through a Cloudflare Tunnel. To reduce battery consumption, the device has a sleep mode that keeps the other sensors from triggering while the system is not in use. Through this project, we learned how to combine hardware, data storage, web technologies and power management in one system.",
     images: ["/media/images/works/work13/w13-img1.webp", "/media/images/works/work13/w13-img2.webp"],
-    video: "/media/images/works/work13/w13-vid1.mp4",
+    video: "/media/videos/work13/w13-vid1.mp4",
   },
   {
     name: "Work 14",
