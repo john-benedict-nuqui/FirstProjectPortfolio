@@ -345,7 +345,7 @@
   }
 
   .work-background-layer {
-    filter: brightness(0.82) saturate(1.4);
+    filter: blur(10px) brightness(0.82) saturate(2);
   }
 
   .title_sec2 {

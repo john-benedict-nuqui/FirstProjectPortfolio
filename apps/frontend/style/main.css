@@ -28,6 +28,7 @@ body::before {
     linear-gradient(135deg, #fff 0%, #f5fbff 45%, #f1faf7 70%, #fff 100%);
   content: "";
   pointer-events: none;
+  filter: hue-rotate(var(--page-water-hue, 0deg));
   animation: page-water-shift 24s ease-in-out infinite alternate;
 }
 

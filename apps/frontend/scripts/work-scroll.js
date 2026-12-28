@@ -124,7 +124,7 @@ const workFolders = [
   },
   {
     name: "Work 14",
-    semester: "Final project",
+    semester: "Final project for our thesis",
     category: "Project",
     description: "",
     images: ["/media/images/works/work14/w14-img1.webp"],
