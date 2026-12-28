@@ -20,7 +20,7 @@ const workFolders = [
     category: "Software",
     description:
       "During the second semester of our first year, in our Object-Oriented Programming subject, I built a simple point-of-sale (POS) system in Java. It has no database. The user can add food items to a cart and remove any that aren't needed. After the user enters the customer's cash payment, the program automatically calculates the change and generates a receipt.",
-    // images: ["/media/images/works/work1/w1-img1.webp", "/media/images/works/work1/w1-img2.webp", "/media/images/works/work1/w1-img3.webp"],
+     images: ["/media/images/works/work1/w1-img1.webp", "/media/images/works/work1/w1-img2.webp", "/media/images/works/work1/w1-img3.webp"],
   },
   {
     name: "Work 2",
@@ -28,7 +28,7 @@ const workFolders = [
     category: "Hardware & Electronics",
     description:
       "During the first semester of our second year, we built a simple home electrical setup for our Fundamentals of Electrical Circuits subject. This project marked the beginning of our journey into the world of electricity, where we learned the basics and explored how alternating current (AC) signals work. We studied concepts such as voltage, current, resistance and power, then saw how they apply to the wiring we use every day at home. By connecting components such as switches, lamps, outlets and protective devices, we began to understand how a complete circuit operates and why proper wiring and safety matter.",
-    // images: ["/media/images/works/work2/w2-img1.webp", "/media/images/works/work2/w2-img2.webp", "/media/images/works/work2/w2-img3.webp", "/media/images/works/work2/w2-img4.webp"],
+     images: ["/media/images/works/work2/w2-img1.webp", "/media/images/works/work2/w2-img2.webp", "/media/images/works/work2/w2-img3.webp", "/media/images/works/work2/w2-img4.webp"],
   },
   {
     name: "Work 3",
