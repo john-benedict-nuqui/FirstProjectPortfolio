@@ -190,7 +190,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0;
-  pointer-events: auto;
+  pointer-events: none;
 }
 
 .work-slide-button {
@@ -203,6 +203,7 @@
   border: 1px solid rgba(1, 38, 34, 0.2);
   border-radius: 50%;
   appearance: none;
+  pointer-events: auto;
   cursor: pointer;
   box-shadow: 0 2px 8px rgba(1, 38, 34, 0.22);
   transition: background-color 0.2s ease, transform 0.2s ease;
