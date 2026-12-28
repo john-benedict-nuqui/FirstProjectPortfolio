@@ -1,26 +1,36 @@
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.module.js";
-
 const imageSelector = ".img1, #journey .img_s3, .p4";
 const images = [...document.querySelectorAll(imageSelector)].filter(
   (image) => image instanceof HTMLImageElement,
 );
+const isLowPowerDevice =
+  navigator.hardwareConcurrency <= 2 || navigator.deviceMemory <= 2;
 
-if (images.length > 0) {
+if (
+  images.length > 0 &&
+  !isLowPowerDevice &&
+  !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+) {
   initializeRipple(images).catch((error) => {
     console.error("Could not initialize the mouse ripple effect.", error);
   });
 }
 
 async function initializeRipple(targetImages) {
-  await Promise.all(targetImages.map((image) => image.decode()));
+  const firstLoadedImage = targetImages.find(
+    (image) => image.complete && image.naturalWidth > 0,
+  );
+  await (firstLoadedImage ?? targetImages[0]).decode();
 
+  const THREE = await import(
+    "https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.module.js"
+  );
   const resolution = 512;
   const renderer = new THREE.WebGLRenderer({
     alpha: true,
     antialias: true,
     powerPreference: "high-performance",
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -282,11 +292,13 @@ async function initializeRipple(targetImages) {
   });
 
   let currentTargetIndex = 0;
+  let animationFrame = 0;
   const updatePointer = (event) => {
     mouse.set(
       event.clientX / window.innerWidth,
       1 - event.clientY / window.innerHeight,
     );
+    scheduleRender();
   };
   const updateTouch = (event) => {
     if (event.touches.length > 0) updatePointer(event.touches[0]);
@@ -301,10 +313,22 @@ async function initializeRipple(targetImages) {
     imageCamera.right = width;
     imageCamera.top = height;
     imageCamera.updateProjectionMatrix();
+    scheduleRender();
   }
   window.addEventListener("resize", resize);
+  window.addEventListener("scroll", scheduleRender, { passive: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      window.cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+    } else {
+      scheduleRender();
+    }
+  });
 
-  function animate() {
+  function renderFrame() {
+    animationFrame = 0;
+    if (document.hidden) return;
     const velocity = mouse.distanceTo(previousMouse);
     const current = currentTargetIndex;
     const previous = (current + 2) % 3;
@@ -353,11 +377,15 @@ async function initializeRipple(targetImages) {
     renderer.render(imageScene, imageCamera);
     currentTargetIndex = next;
     previousMouse.copy(mouse);
-    requestAnimationFrame(animate);
   }
 
-  renderer.render(imageScene, imageCamera);
+  function scheduleRender() {
+    if (!document.hidden && animationFrame === 0) {
+      animationFrame = requestAnimationFrame(renderFrame);
+    }
+  }
+
   document.body.classList.add("mouse-ripple-active");
   canvas.style.display = "block";
-  requestAnimationFrame(animate);
+  scheduleRender();
 }
