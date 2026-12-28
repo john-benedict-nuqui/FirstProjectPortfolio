@@ -126,8 +126,15 @@ const workFolders = [
     name: "Work 14",
     semester: "Final project for our thesis",
     category: "Project",
-    description: "",
-    images: ["/media/images/works/work14/w14-img1.webp"],
+    description:
+      "Built a home lab server using second-hand PC components, upgrading selected hardware to improve its performance and capabilities. Installed Proxmox VE as the virtualization platform to create and manage multiple virtual machines running Ubuntu Server and other operating systems. Configured Apache HTTP Server to host websites, providing a personal environment for learning server administration, virtualization, and web hosting.",
+    images: [
+      "/media/images/works/work14/w14-img1.webp",
+      "/media/images/works/work14/w14-img2.webp",
+      "/media/images/works/work14/w14-img3.webp",
+      "/media/images/works/work14/w14-img4.webp",
+      "/media/images/works/work14/w14-img5.webp",
+    ],
   },
 ];
 
