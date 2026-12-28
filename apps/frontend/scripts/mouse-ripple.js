@@ -93,7 +93,7 @@ async function initializeRipple(targetImages) {
   const fluidMaterial = new THREE.ShaderMaterial({
     uniforms: {
       uCurrentState: { value: null },
-      uDecay: { value: 0.98 },
+      uDecay: { value: 0.96 },
       uMouse: { value: mouse },
       uMouseVelocity: { value: 0 },
       uPrevMouse: { value: previousMouse },
@@ -316,11 +316,13 @@ async function initializeRipple(targetImages) {
 
   let currentTargetIndex = 0;
   let animationFrame = 0;
+  let rippleAnimationUntil = 0;
   const updatePointer = (event) => {
     mouse.set(
       event.clientX / window.innerWidth,
       1 - event.clientY / window.innerHeight,
     );
+    rippleAnimationUntil = performance.now() + 1200;
     scheduleRender();
   };
   const updateTouch = (event) => {
@@ -451,7 +453,10 @@ async function initializeRipple(targetImages) {
     renderer.render(imageScene, imageCamera);
     currentTargetIndex = next;
     previousMouse.copy(mouse);
-    if (isWorkImageTrackTransitioning) {
+    if (
+      isWorkImageTrackTransitioning ||
+      performance.now() < rippleAnimationUntil
+    ) {
       scheduleRender();
     }
   }
