@@ -1,7 +1,7 @@
 .s2 {
   position: relative;
   z-index: 5;
-  height: 400vh;
+  height: 1400vh;
 }
 
 .work-scroll-stop {
@@ -58,7 +58,7 @@
 }
 
 .s2.has-dark-background .work-category {
-  color: #a7f3e8;
+  color: #64b5ff;
 }
 
 .s2.has-dark-background .work-description {
@@ -175,6 +175,13 @@
   object-fit: contain;
 }
 
+.work-slide-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
 .work-slider-controls {
   position: absolute;
   z-index: 2;
@@ -285,7 +292,7 @@
 
 .work-category {
   margin-bottom: 14px;
-  color: #027373;
+  color: #1976d2;
   font: 600 12px/1.4 "Ubuntu", sans-serif;
   letter-spacing: 0.12em;
   text-transform: uppercase;
