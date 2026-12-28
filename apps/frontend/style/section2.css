@@ -128,8 +128,8 @@
   position: relative;
   overflow: hidden;
   box-sizing: border-box;
-  width: min(100%, calc(45vh * var(--work-aspect, 1.6)));
-  aspect-ratio: var(--work-aspect, 1.6);
+  width: min(100%, 72vh);
+  aspect-ratio: 1.6;
   padding: 5px 52px 27px;
   /* border: 1px solid rgba(255, 255, 255, 0.86); */
   border-radius: 26px;
@@ -359,7 +359,7 @@
   }
 
   .work-image-frame {
-    width: min(100%, calc(34svh * var(--work-aspect, 1.6)));
+    width: min(100%, 54.4svh);
     padding: 7px 50px 27px;
     border-radius: 20px;
   }

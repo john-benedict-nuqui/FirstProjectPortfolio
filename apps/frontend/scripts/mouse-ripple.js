@@ -296,20 +296,8 @@ async function initializeRipple(targetImages) {
       previousTexture.dispose();
       material.uniforms.uImageAspect.value =
         image.naturalWidth / image.naturalHeight;
-      image
-        .closest(".work-image-frame")
-        ?.style.setProperty(
-          "--work-aspect",
-          String(image.naturalWidth / image.naturalHeight),
-        );
       scheduleRender();
     });
-    image
-      .closest(".work-image-frame")
-      ?.style.setProperty(
-        "--work-aspect",
-        String(image.naturalWidth / image.naturalHeight),
-      );
     imageMeshes.push({ image, mesh });
   };
   targetImages.forEach(addImageMesh);
