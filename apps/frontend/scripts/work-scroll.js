@@ -20,7 +20,7 @@ const workFolders = [
     category: "Software",
     description:
       "During the second semester of our first year, in our Object-Oriented Programming subject, I built a simple point-of-sale (POS) system in Java. It has no database. The user can add food items to a cart and remove any that aren't needed. After the user enters the customer's cash payment, the program automatically calculates the change and generates a receipt.",
-    images: ["/media/images/works/work1/w1-img1.webp", "/media/images/works/work1/w1-img2.webp", "/media/images/works/work1/w1-img3.webp"],
+    // images: ["/media/images/works/work1/w1-img1.webp", "/media/images/works/work1/w1-img2.webp", "/media/images/works/work1/w1-img3.webp"],
   },
   {
     name: "Work 2",
