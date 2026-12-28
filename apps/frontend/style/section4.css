@@ -5,7 +5,7 @@
 }
 
 .certificate-marquee {
-  height: 150px;
+  height: 250px;
   overflow: hidden;
   -webkit-mask-image: linear-gradient(
     to right,
@@ -45,14 +45,10 @@
 .certificate-group img {
   display: block;
   flex: 0 0 auto;
-  width: clamp(140px, 17vw, 220px);
-  height: 88px;
+  width: auto;
+  max-width: 80vw;
+  height: 150px;
   box-sizing: border-box;
-  padding: 6px;
-  border: 1px solid rgba(1, 38, 34, 0.1);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.82);
-  box-shadow: 0 5px 16px rgba(29, 48, 53, 0.12);
   object-fit: contain;
 }
 
