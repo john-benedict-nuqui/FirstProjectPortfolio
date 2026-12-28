@@ -400,7 +400,9 @@ if (
     const nextBackgroundIndex = 1 - activeBackgroundLayer;
     const nextBackgroundLayer = workBackgroundLayers[nextBackgroundIndex];
 
-    workStage.classList.add("is-changing");
+    if (folderChanged) {
+      workStage.classList.add("is-changing");
+    }
     activeWorkImages.forEach((image, index) => {
       if (index === imageIndex) {
         if (image instanceof HTMLImageElement) {
@@ -414,12 +416,19 @@ if (
         image.setAttribute("aria-hidden", "true");
       }
     });
-    workCategory.textContent = folder.semester;
-    workTitle.textContent = folder.name;
-    workDescription.textContent = folder.description || `Project details for ${folder.name} will be added soon.`;
-    workSliderControls.setAttribute("aria-label", `${folder.name} images`);
-    previousButton.setAttribute("aria-label", `Previous image in ${folder.name}`);
-    nextButton.setAttribute("aria-label", `Next image in ${folder.name}`);
+    if (folderChanged) {
+      workCategory.textContent = folder.semester;
+      workTitle.textContent = folder.name;
+      workDescription.textContent =
+        folder.description ||
+        `Project details for ${folder.name} will be added soon.`;
+      workSliderControls.setAttribute("aria-label", `${folder.name} images`);
+      previousButton.setAttribute(
+        "aria-label",
+        `Previous image in ${folder.name}`,
+      );
+      nextButton.setAttribute("aria-label", `Next image in ${folder.name}`);
+    }
     nextBackgroundLayer.decoding = "async";
     if (imagePath) {
       nextBackgroundLayer.src = imagePath;

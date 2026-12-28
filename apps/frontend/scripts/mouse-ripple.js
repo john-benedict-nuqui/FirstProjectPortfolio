@@ -1,4 +1,5 @@
-const imageSelector = ".img1, #journey .img_s3, .p4";
+const imageSelector =
+  ".img1, #journey .img_s3, .p4, #work img.work-slide-image";
 const images = [...document.querySelectorAll(imageSelector)].filter(
   (image) => image instanceof HTMLImageElement,
 );
@@ -164,7 +165,13 @@ async function initializeRipple(targetImages) {
     20,
   );
   imageCamera.position.z = 10;
-  const imageMeshes = targetImages.map((image, index) => {
+  const imageMeshes = [];
+  const addImageMesh = (image) => {
+    if (imageMeshes.some((item) => item.image === image)) {
+      return;
+    }
+
+    const index = imageMeshes.length;
     const createImageTexture = () => {
       const texture = new THREE.Texture(image);
       texture.colorSpace = THREE.SRGBColorSpace;
@@ -179,6 +186,7 @@ async function initializeRipple(targetImages) {
     const material = new THREE.ShaderMaterial({
       uniforms: {
         uAberration: { value: 0.02 },
+        uClipRect: { value: new THREE.Vector4(0, 0, 1, 1) },
         uDisplacement: { value: renderTargets[0].texture },
         uDistortionStrength: { value: 0.04 },
         uImageAspect: { value: image.naturalWidth / image.naturalHeight },
@@ -215,6 +223,7 @@ async function initializeRipple(targetImages) {
         uniform float uImageAspect;
         uniform float uPlaneAspect;
         uniform vec2 uCornerRadius;
+        uniform vec4 uClipRect;
         varying vec2 vUv;
         varying vec2 vScreenUv;
 
@@ -227,6 +236,14 @@ async function initializeRipple(targetImages) {
         }
 
         void main() {
+          if (
+            vScreenUv.x < uClipRect.x ||
+            vScreenUv.y < uClipRect.y ||
+            vScreenUv.x > uClipRect.x + uClipRect.z ||
+            vScreenUv.y > uClipRect.y + uClipRect.w
+          ) {
+            discard;
+          }
           vec2 coveredUv = coverUv(vUv, uImageAspect, uPlaneAspect);
           vec2 texel = 1.0 / uResolution;
           float left = texture2D(uDisplacement, vScreenUv - vec2(texel.x, 0.0)).r;
@@ -269,6 +286,10 @@ async function initializeRipple(targetImages) {
     mesh.renderOrder = index;
     imageScene.add(mesh);
     image.addEventListener("load", () => {
+      if (!image.isConnected) {
+        return;
+      }
+
       const previousTexture = texture;
       texture = createImageTexture();
       material.uniforms.uTexture.value = texture;
@@ -281,6 +302,7 @@ async function initializeRipple(targetImages) {
           "--work-aspect",
           String(image.naturalWidth / image.naturalHeight),
         );
+      scheduleRender();
     });
     image
       .closest(".work-image-frame")
@@ -288,8 +310,9 @@ async function initializeRipple(targetImages) {
         "--work-aspect",
         String(image.naturalWidth / image.naturalHeight),
       );
-    return { image, mesh, texture };
-  });
+    imageMeshes.push({ image, mesh });
+  };
+  targetImages.forEach(addImageMesh);
 
   let currentTargetIndex = 0;
   let animationFrame = 0;
@@ -303,6 +326,45 @@ async function initializeRipple(targetImages) {
   const updateTouch = (event) => {
     if (event.touches.length > 0) updatePointer(event.touches[0]);
   };
+  const workImageTrack = document.querySelector("#work .work-image-track");
+  let isWorkImageTrackTransitioning = false;
+  if (workImageTrack instanceof HTMLElement) {
+    const trackObserver = new MutationObserver(() => {
+      for (let index = imageMeshes.length - 1; index >= 0; index -= 1) {
+        const { image, mesh } = imageMeshes[index];
+        if (image.isConnected) {
+          continue;
+        }
+
+        imageScene.remove(mesh);
+        mesh.geometry.dispose();
+        mesh.material.uniforms.uTexture.value.dispose();
+        mesh.material.dispose();
+        imageMeshes.splice(index, 1);
+      }
+
+      workImageTrack
+        .querySelectorAll("img.work-slide-image")
+        .forEach(addImageMesh);
+      scheduleRender();
+    });
+    trackObserver.observe(workImageTrack, { childList: true });
+
+    const finishTrackTransition = (event) => {
+      if (event.propertyName === "transform") {
+        isWorkImageTrackTransitioning = false;
+        scheduleRender();
+      }
+    };
+    workImageTrack.addEventListener("transitionrun", (event) => {
+      if (event.propertyName === "transform") {
+        isWorkImageTrackTransitioning = true;
+        scheduleRender();
+      }
+    });
+    workImageTrack.addEventListener("transitionend", finishTrackTransition);
+    workImageTrack.addEventListener("transitioncancel", finishTrackTransition);
+  }
   window.addEventListener("pointermove", updatePointer, { passive: true });
   window.addEventListener("touchmove", updateTouch, { passive: true });
 
@@ -356,6 +418,18 @@ async function initializeRipple(targetImages) {
         rect.width / window.innerWidth,
         rect.height / window.innerHeight,
       );
+      const viewport = image.closest("#work .work-image-viewport");
+      if (viewport) {
+        const viewportRect = viewport.getBoundingClientRect();
+        material.uniforms.uClipRect.value.set(
+          viewportRect.left / window.innerWidth,
+          1 - viewportRect.bottom / window.innerHeight,
+          viewportRect.width / window.innerWidth,
+          viewportRect.height / window.innerHeight,
+        );
+      } else {
+        material.uniforms.uClipRect.value.set(0, 0, 1, 1);
+      }
       material.uniforms.uPlaneAspect.value = rect.width / Math.max(rect.height, 1);
       const radius = Number.parseFloat(
         getComputedStyle(image).borderTopLeftRadius,
@@ -377,6 +451,9 @@ async function initializeRipple(targetImages) {
     renderer.render(imageScene, imageCamera);
     currentTargetIndex = next;
     previousMouse.copy(mouse);
+    if (isWorkImageTrackTransitioning) {
+      scheduleRender();
+    }
   }
 
   function scheduleRender() {
